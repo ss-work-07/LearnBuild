@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f4fe0">
+<title>Had Already</title>
+<style>
+/* VOICE everyday learning: warm, calm, a patient tutor sitting next to you
+   IDEA a railway platform: two past moments on one track, the earlier one lit in marigold
+   PICTURE the timeline track (stop 1, stop 2, Now), reused on every teaching screen
+   COLOUR white ground, ink, cobalt = the later action and buttons, marigold = the earlier action (had + V3)
+   TYPE system sans (Roboto / Noto on Android): zero font download on a cheap phone and data pack
+   LAYOUT one column, sticky three-part progress on top, one big thumb-zone button at the bottom */
+:root{--bg:#fff;--ink:#15171c;--mute:#596070;--line:#e2e5eb;--card:#f5f6f8;--blue:#1f4fe0;--blue2:#e9efff;--onblue:#fff;--gold:#e39d00;--gold2:#fff0c2;--ok:#11804a;--ok2:#e3f5ea;--bad:#c3352a;--bad2:#fdeceb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--ink:#eef0f4;--mute:#a4abb9;--line:#2a2f3a;--card:#181b22;--blue:#86a2ff;--blue2:#1b2442;--onblue:#0f1115;--gold:#ffc14d;--gold2:#3b2f0d;--ok:#53d690;--ok2:#12301f;--bad:#ff8075;--bad2:#3a1714}}
+:root[data-theme=dark]{--bg:#0f1115;--ink:#eef0f4;--mute:#a4abb9;--line:#2a2f3a;--card:#181b22;--blue:#86a2ff;--blue2:#1b2442;--onblue:#0f1115;--gold:#ffc14d;--gold2:#3b2f0d;--ok:#53d690;--ok2:#12301f;--bad:#ff8075;--bad2:#3a1714}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.5 Roboto,"Noto Sans","Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px 8px}
+.topin{max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.prog{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg i{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.seg i b{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.seg span{display:block;font-size:13px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg.on span{color:var(--ink);font-weight:600}
+.lang{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;font-size:14px;min-height:36px;white-space:nowrap}
+main{max-width:560px;margin:0 auto;padding:20px 16px 190px}
+h1{font-size:clamp(28px,7vw,36px);line-height:1.1;letter-spacing:-.02em;margin:4px 0 12px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px}
+.kick{font-size:14px;color:var(--mute);margin-bottom:6px}
+.lead{font-size:18px}
+.help{color:var(--ink);background:var(--card);border-radius:14px;padding:14px 16px;margin:14px 0}
+.help p:last-child{margin:0}
+mark.pp{background:var(--gold2);color:inherit;border-bottom:3px solid var(--gold);padding:0 2px;border-radius:3px}
+u.sp{text-decoration:none;border-bottom:3px solid var(--blue)}
+.line{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px}
+.line p{margin:6px 0 0;font-size:19px;line-height:1.45}
+.say{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
+.say svg{width:20px;height:20px;fill:var(--blue)}
+.say.on{background:var(--blue2);border-color:var(--blue)}
+.story{border:1px solid var(--line);border-radius:16px;padding:16px 14px 4px;margin:12px 0}
+.stem{font-size:20px;line-height:1.45;margin:8px 0 12px}
+.blank{display:inline-block;min-width:4.5em;border-bottom:2px solid var(--ink);margin:0 2px}
+.verb{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:16px;white-space:nowrap}
+.ask{font-weight:600;margin:14px 0 10px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;min-height:54px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:17px;line-height:1.35}
+.opt.sel{border-color:var(--blue);background:var(--blue2)}
+.opt.ok{border-color:var(--ok);background:var(--ok2)}
+.opt.bad{border-color:var(--bad);background:var(--bad2)}
+.opt.ns{border-style:dashed;color:var(--mute)}
+.opt:disabled{opacity:1;cursor:default}
+input.txt,textarea{width:100%;font-size:18px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
+input.txt:focus,textarea:focus{border-color:var(--blue);outline:none}
+textarea{min-height:110px;resize:vertical;line-height:1.4}
+.row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.ghost{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;display:inline-flex;gap:8px;align-items:center}
+.ghost svg{width:18px;height:18px;fill:currentColor}
+.tl{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 14px;padding:0 2px}
+.tl::before{content:"";position:absolute;left:12%;right:12%;top:18px;height:4px;border-radius:2px;background:var(--mute)}
+.tl::after{content:"";position:absolute;left:12%;right:12%;top:26px;height:6px;background:repeating-linear-gradient(90deg,var(--line) 0 3px,transparent 3px 14px)}
+.stop{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;font-size:15px;line-height:1.25}
+.stop b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;border:3px solid var(--bg)}
+.stop.g b{background:var(--gold);color:#1d1400}
+.stop.b b{background:var(--blue);color:var(--onblue)}
+.stop.n b{width:22px;height:22px;margin:9px;background:var(--bg);border:3px solid var(--mute)}
+.stop.n span{color:var(--mute)}
+.pair{padding:12px 0;border-top:1px solid var(--line)}
+.pair:first-of-type{border-top:0}
+.pair>span:first-child{display:block;color:var(--mute);font-size:16px;margin-bottom:4px}
+.pair .ar{display:none}
+.pair .line{margin:0}
+.formula{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:20px;margin:10px 0 14px}
+.chip{padding:6px 12px;border-radius:10px;background:var(--gold2);border:2px solid var(--gold);font-weight:600}
+.tw{overflow-x:auto;margin:6px 0 14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.v3{background:var(--gold2);font-weight:600}
+.rowq{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.rowq .opts{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}
+.rowq .hint{font-size:15px;color:var(--bad);margin:10px 0 0}
+.rowq .after{margin-top:10px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.ans{min-height:64px;border:2px dashed var(--line);border-radius:14px;padding:10px;margin:10px 0 16px}
+.tile{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:17px}
+.ans .tile{background:var(--blue2);border-color:var(--blue)}
+.word{min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid transparent;background:var(--card);font-size:18px}
+.word.bad{border-color:var(--bad);background:var(--bad2)}
+.word.ok{border-color:var(--ok);background:var(--ok2)}
+.frame{font-size:18px;background:var(--card);border-radius:12px;padding:10px 14px;margin:8px 0 12px}
+.models{margin-top:16px}
+.models .line p{font-size:17px}
+.list{padding-left:0;list-style:none;margin:16px 0}
+.list li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;margin-bottom:14px}
+.list li>b{width:36px;height:36px;border-radius:50%;background:var(--blue2);color:var(--blue);display:grid;place-items:center}
+.list li span{padding-top:5px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.dockin{max-width:560px;margin:0 auto}
+.fb{border-radius:14px;padding:12px 14px;margin-bottom:10px;max-height:40vh;overflow:auto}
+.fb.ok{background:var(--ok2)}
+.fb.bad{background:var(--bad2)}
+.fb.info{background:var(--card)}
+.fb b{display:block;font-size:17px;margin-bottom:2px}
+.fb.ok b{color:var(--ok)}
+.fb.bad b{color:var(--bad)}
+.fb p{margin:4px 0 0;font-size:16px}
+.coach{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:15px}
+.btn{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--blue);color:var(--onblue);font-size:18px;font-weight:600}
+.btn:disabled{background:var(--line);color:var(--mute);cursor:default}
+.skill{margin:16px 0}
+.skill h3{font-size:16px;margin:0 0 6px}
+.bar{display:grid;grid-template-columns:4.8em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin:4px 0}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--mute)}
+.bar.post i b{background:var(--blue)}
+.bar.ret i b{background:var(--gold)}
+.bar em{font-style:normal;text-align:right;white-space:nowrap;color:var(--ink)}
+.big{font-size:clamp(40px,12vw,56px);font-weight:700;line-height:1;letter-spacing:-.02em;margin:6px 0 8px}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0}
+.card h2{font-size:18px}
+.small{font-size:14px;color:var(--mute)}
+.linkbtn{background:none;border:0;color:var(--blue);padding:10px 0;font-size:15px;text-decoration:underline;min-height:44px}
+@media (prefers-reduced-motion:reduce){.seg i b{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+  <div class="prog" aria-label="Progress">
+    <div class="seg" id="g0"><i><b></b></i><span>Check</span></div>
+    <div class="seg" id="g1"><i><b></b></i><span>Learn</span></div>
+    <div class="seg" id="g2"><i><b></b></i><span>Check again</span></div>
+  </div>
+  <button class="lang" id="lang" aria-label="Change explanation language">Hinglish</button>
+</div></header>
+<main id="main"><p>Loading…</p></main>
+<div class="dock"><div class="dockin"><div id="fb" class="fb" hidden></div><button id="go" class="btn">Start</button></div></div>
+<noscript><p style="padding:16px">Please turn on JavaScript to use this lesson.</p></noscript>
+
+<!-- Every English sentence the learner can listen to. scripts/gen-audio.mjs turns these into Gemini TTS files in /audio. -->
+<script id="lines" type="application/json">
+{
+ "s1":"Rahul woke up late on the day of his job interview.",
+ "s2":"When he {{reached}} the bus stop, the bus [[had already left]].",
+ "s3":"He took an auto. When he {{reached}} the office, the interviews [[had already started]].",
+ "s4":"Luckily, the HR manager let him in.",
+ "t1":"When he {{reached}} the bus stop, the bus [[had left]].",
+ "b1":"The bus [[had left]].",
+ "b2":"The interviews [[had started]].",
+ "c1":"When I reached the bus stop, the bus left.",
+ "c2":"When I {{reached}} the bus stop, the bus [[had left]].",
+ "d1":"I went to Goa last year.",
+ "d3":"When I {{reached}} home, my mother [[had cooked]] dinner.",
+ "p1":"When we {{reached}} the cinema, the film [[had started]].",
+ "p2":"When I {{got}} to the canteen, the food [[had finished]].",
+ "p3":"When I {{logged in}}, the class [[had already started]].",
+ "p4":"When I {{reached}} the office, my boss [[had gone]] home.",
+ "p5":"By the time the doctor {{came}}, the pain [[had stopped]].",
+ "m1":"When I {{reached}} the cinema, the film [[had already started]].",
+ "m2":"When I {{reached}} the bank, it [[had already closed]].",
+ "m3":"When I {{reached}} the station, my train [[had already left]].",
+ "m4":"When I {{reached}} my friend's house, he [[had already gone]] out."
+}
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>esc(s).replace(/\[\[(.+?)\]\]/g,'<mark class="pp">$1</mark>').replace(/\{\{(.+?)\}\}/g,'<u class="sp">$1</u>').replace(/_{4,}/g,'<span class="blank"></span>');
+const plain=s=>String(s).replace(/\[\[|\]\]|\{\{|\}\}/g,'');
+const norm=s=>String(s||'').toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();
+const LINES=JSON.parse($('#lines').textContent);
+const KEY='pastperfect-v1';
+const fresh=()=>({lang:'hi',i:0,ans:{},learn:{},conf:{},log:[],t0:Date.now(),done:null,retDone:null});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const T=o=>o==null?'':typeof o==='string'?o:(o[S.lang]!=null?o[S.lang]:o.en);
+
+/* ---------- audio: pre-made Gemini TTS files if deployed, else the phone's own voice ---------- */
+let HAS_AUDIO=false,player=null;
+fetch('audio/manifest.json').then(r=>r.ok?r.json():null).then(j=>{HAS_AUDIO=!!(j&&j.ids)}).catch(()=>{});
+function speak(text){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text),vs=speechSynthesis.getVoices();
+  u.voice=vs.find(v=>v.lang==='en-IN'||v.lang==='en_IN')||vs.find(v=>/^en[-_]GB/.test(v.lang))||vs.find(v=>/^en/.test(v.lang))||null;
+  u.lang=u.voice?u.voice.lang:'en-IN';u.rate=.88;speechSynthesis.speak(u);
+}
+function say(id,btn){
+  const text=plain(LINES[id]||'');if(!text)return;
+  document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on'));
+  if(btn){btn.classList.add('on');setTimeout(()=>btn.classList.remove('on'),1800)}
+  if(player){player.pause();player=null}
+  if(HAS_AUDIO){player=new Audio('audio/'+id+'.wav');player.play().catch(()=>speak(text))}else speak(text);
+  logEv('listen',id);
+}
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9h-2z"/></svg>';
+const line=id=>`<div class="line"><button class="say" data-say="${id}" aria-label="Listen">${SPK}</button><p>${fmt(LINES[id])}</p></div>`;
+const tl=(a,b)=>`<div class="tl" role="img" aria-label="Timeline: first ${esc(a)}, then ${esc(b)}, then now"><div class="stop g"><b>1</b><span>${esc(a)}</span></div><div class="stop b"><b>2</b><span>${esc(b)}</span></div><div class="stop n"><b></b><span>Now</span></div></div>`;
+
+/* ---------- verb knowledge for checking free sentences (deterministic, works offline) ---------- */
+const IRR='go went gone|eat ate eaten|see saw seen|come came come|take took taken|write wrote written|give gave given|begin began begun|drink drank drunk|run ran run|speak spoke spoken|break broke broken|forget forgot forgotten|choose chose chosen|do did done|fall fell fallen|get got got|leave left left|buy bought bought|bring brought brought|catch caught caught|teach taught taught|think thought thought|find found found|lose lost lost|make made made|pay paid paid|say said said|send sent sent|sleep slept slept|spend spent spent|tell told told|meet met met|sell sold sold|sit sat sat|stand stood stood|win won won|hear heard heard|keep kept kept|feel felt felt|put put put|cut cut cut|shut shut shut|read read read|become became become|drive drove driven|ride rode ridden|wake woke woken|fly flew flown|grow grew grown|know knew known|throw threw thrown|wear wore worn|steal stole stolen|hide hid hidden|ring rang rung|sing sang sung|swim swam swum'.split('|').map(x=>x.split(' '));
+const VT={};IRR.forEach(f=>{VT[f[0]]=f});
+const reg=b=>/e$/.test(b)?b+'d':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ied':/^(stop|plan|drop|shop)$/.test(b)?b+b.slice(-1)+'ed':b+'ed';
+const forms=b=>VT[b]||[b,reg(b),reg(b)];
+const V3=new Set(IRR.map(f=>f[2])),V2=new Set(IRR.map(f=>f[1]));
+const BADP=new Map(IRR.filter(f=>f[1]!==f[2]).map(f=>[f[1],f[2]]));
+const BASE=new Map(IRR.filter(f=>f[0]!==f[2]).map(f=>[f[0],f[2]]));
+'start finish close reach arrive open call end stop die cook miss decide move happen wait play watch work clean complete board depart pass reply book order join land rain log'.split(' ').forEach(b=>BASE.set(b,reg(b)));
+const isV3=w=>V3.has(w)||(/ed$/.test(w)&&w.length>3);
+const isPast=w=>(V2.has(w)&&w!=='had')||(/ed$/.test(w)&&w.length>3);
+const SKIP=new Set(['already','just','not','never','all','also','completely','fully']);
+function analyze(text,cfg){
+  const w=norm(text).split(' ').filter(Boolean);
+  if(w.length<3)return{code:'short'};
+  let first=false,laterHad=false,generic=false,hads=0,form=null;
+  w.forEach((x,i)=>{
+    if(x!=='had')return;hads++;
+    let j=i+1;while(SKIP.has(w[j]))j++;const v=w[j]||'';
+    if(BADP.has(v)){form=form||{v,fix:BADP.get(v)};return}
+    if(BASE.has(v)){form=form||{v,fix:BASE.get(v)};return}
+    if(cfg&&cfg.later.some(b=>forms(b).includes(v))){laterHad=true;return}
+    if(cfg&&cfg.first.some(b=>forms(b)[2]===v)){first=true;return}
+    if(isV3(v))generic=true;
+  });
+  const prevOk=i=>w[i-1]!=='had'&&!SKIP.has(w[i-1]);
+  const hasLater=cfg?w.some((x,i)=>prevOk(i)&&cfg.later.some(b=>forms(b)[1]===x)):w.some((x,i)=>prevOk(i)&&isPast(x));
+  const hasPP=/\b(has|have)\s+(already\s+)?[a-z]+(ed|en|one|ft|ne)\b/.test(w.join(' '));
+  if(form)return{code:'form',v:form.v,fix:form.fix};
+  if(cfg){
+    if(first&&laterHad)return{code:'both'};
+    if(laterHad)return{code:'order'};
+    if(first||generic)return{code:hasLater?'ok':'nolater'};
+  }else{
+    if(hads>1)return{code:'both'};
+    if(generic)return{code:hasLater?'ok':'nolater'};
+  }
+  return{code:hasPP?'has':'nohad'};
+}
+const MSG={
+  ok:{t:{hi:'Sahi!',en:'Correct!'},m:{hi:'Pehle wala kaam "had + 3rd form" mein hai, baad wala simple past mein. Bilkul sahi.',en:'The earlier action is in had + 3rd form, the later one is in simple past. Exactly right.'}},
+  form:{t:{hi:'Bas ek word theek karo',en:'Fix one word'},m:{hi:'"had" ke baad hamesha 3rd form: had {v} ✗ → had {fix} ✓',en:'After "had", always use the 3rd form: had {v} ✗ → had {fix} ✓'}},
+  nohad:{t:{hi:'"had" kahan hai?',en:'Where is "had"?'},m:{hi:'Kaunsa kaam pehle ho chuka tha? Us kaam ke saath "had + 3rd form" lagao.',en:'Which action happened first? Use "had + 3rd form" for that one.'}},
+  order:{t:{hi:'"had" galat kaam pe laga hai',en:'"had" is on the wrong action'},m:{hi:'Aap baad mein pahunche, toh "reached" simple past mein. "had" sirf pehle wale kaam ke saath: When I reached …, the … had …',en:'You arrived later, so "reached" stays simple past. "had" goes only with the earlier action: When I reached …, the … had …'}},
+  both:{t:{hi:'Ek hi "had" kaafi hai',en:'One "had" is enough'},m:{hi:'"had" sirf pehle wale kaam ke saath. Baad wala kaam simple past: When I reached …',en:'Use "had" only for the earlier action. The later one is simple past: When I reached …'}},
+  has:{t:{hi:'"has/have" nahi, "had"',en:'Not "has/have", use "had"'},m:{hi:'"has/have" abhi (present) ke liye hai. Yeh kahani past ki hai, toh "had".',en:'"has/have" connects to now. This story is in the past, so use "had".'}},
+  nolater:{t:{hi:'Achha! Ek cheez aur',en:'Good! One more thing'},m:{hi:'"had" sahi hai. Ab baad wala kaam bhi bolo, jaise "When I reached …", taaki pata chale kisse pehle.',en:'Your "had" is right. Now add the later action too, like "When I reached …", so we know: before what?'}},
+  short:{t:{hi:'Poora sentence likho',en:'Write a full sentence'},m:{hi:'Ek poora sentence likho ya bolo.',en:'Please write or say one full sentence.'}}
+};
+const msg=(r,k)=>T(MSG[r.code][k]).replace('{v}',r.v||'').replace('{fix}',r.fix||'');
+function blankCheck(input,accept){
+  const n=norm(input).replace(/\s+/g,' ');
+  if(accept.some(a=>n===a||(' '+n+' ').includes(' '+a+' ')))return{code:'ok'};
+  const r=analyze('x when y '+n,null);
+  return r.code==='form'||r.code==='has'?r:{code:'nohad'};
+}
+
+/* ---------- AI coach (Gemini via /api/check). Coaching only: scores never depend on it ---------- */
+async function coach(sentence,task){
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch('api/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sentence,task,lang:S.lang}),signal:ctl.signal});
+    if(!r.ok)return null;const j=await r.json();return j&&j.tip?j:null;
+  }catch(e){return null}finally{clearTimeout(tm)}
+}
+
+/* ---------- content ---------- */
+const NS={hi:'Pata nahi',en:'Not sure'};
+const SK={M:{hi:'Samajhna: kaunsa kaam pehle hua',en:'Meaning: which action came first'},F:{hi:'Banana: had + 3rd form',en:'Form: had + 3rd form'},D:{hi:'Kab "had" nahi lagana',en:'When NOT to use had'},P:{hi:'Apna sentence banana',en:'Making your own sentence'}};
+const SC={M:2,F:2,D:1,P:1};
+const FIRST_Q={hi:'Kaunsa kaam pehle hua?',en:'Which happened first?'};
+const MEAN_Q={hi:'Iska matlab kya hai?',en:'What does this mean?'};
+const D_Q={hi:'Kaunsa jawab sahi hai?',en:'Which answer is correct?'};
+const W_Q={hi:'Ek sentence likho ya bolo.',en:'Write or say one sentence.'};
+const later=['reach','get','arrive','come','go','enter'];
+const PRE=[
+ {id:'A1',type:'mcq',skill:'M',stem:'When Priya reached the bus stop, the bus had left.',ask:FIRST_Q,opts:['Priya reached the bus stop','The bus left','Both at the same time'],ans:1},
+ {id:'A2',type:'mcq',skill:'F',stem:'When I called Amit, he ________ home.',ask:{hi:'Sahi option chuno.',en:'Choose the right words.'},opts:['had already gone','had already went','has already gone','already go'],ans:0},
+ {id:'A3',type:'blank',skill:'F',stem:'By the time the guests came, my mother ________ the food.',verb:'cook',accept:['had cooked','had already cooked']},
+ {id:'A4',type:'mcq',skill:'D',stem:'Your friend asks: "What did you do last year?"',ask:D_Q,opts:['I went to Mumbai last year.','I had gone to Mumbai last year.','Both are correct.'],ans:0},
+ {id:'A5',type:'mcq',skill:'M',stem:'"When I reached the station, the train left."',ask:MEAN_Q,opts:['I saw the train leave.','The train was gone before I came.'],ans:0},
+ {id:'A6',type:'write',skill:'P',scene:{hi:'Aap cinema 6:10 pe pahunche. Film 6:00 baje shuru ho gayi thi.',en:'You reached the cinema at 6:10. The film started at 6:00.'},use:'reach, start',cfg:{first:['start','begin'],later}}
+];
+const POST=[
+ {id:'B1',type:'mcq',skill:'M',stem:'When Ravi opened his laptop, the battery had died.',ask:FIRST_Q,opts:['Ravi opened his laptop','The battery died','Both at the same time'],ans:1},
+ {id:'B2',type:'mcq',skill:'F',stem:'When we arrived at the party, everyone ________.',ask:{hi:'Sahi option chuno.',en:'Choose the right words.'},opts:['had already ate','had already eaten','has already eaten','already eat'],ans:1},
+ {id:'B3',type:'blank',skill:'F',stem:'By the time I woke up, my brother ________ for work.',verb:'leave',accept:['had left','had already left']},
+ {id:'B4',type:'mcq',skill:'D',stem:'Your friend asks: "What did you do last week?"',ask:D_Q,opts:['I had bought a new phone last week.','I bought a new phone last week.','Both are correct.'],ans:1},
+ {id:'B5',type:'mcq',skill:'M',stem:'"When the manager walked in, everyone stood up."',ask:MEAN_Q,opts:['They stood up after he came in.','They were already standing before he came in.'],ans:0},
+ {id:'B6',type:'write',skill:'P',scene:{hi:'Aap bank 3:05 pe pahunche. Bank 3:00 baje band ho gaya tha.',en:'You reached the bank at 3:05. The bank closed at 3:00.'},use:'reach, close',cfg:{first:['close','shut'],later}}
+];
+const RET=[
+ {id:'R1',type:'mcq',skill:'M',stem:'When Neha checked her phone, the message had disappeared.',ask:FIRST_Q,opts:['Neha checked her phone','The message disappeared','Both at the same time'],ans:1},
+ {id:'R2',type:'blank',skill:'F',stem:'When we got to the shop, it ________.',verb:'close',accept:['had closed','had already closed']},
+ {id:'R3',type:'write',skill:'P',scene:{hi:'Aap dost ke ghar pahunche. Dost aapke pahunchne se pehle bahar chala gaya tha.',en:'You reached your friend\'s house. Your friend went out before you reached.'},use:'reach, go out',cfg:{first:['go','leave'],later:['reach','get','arrive','come']}}
+];
+const LEARN=[
+ {id:'L1',type:'story'},
+ {id:'L2',type:'teach',view:'timeline'},
+ {id:'L3',type:'teach',view:'bridge'},
+ {id:'L4',type:'rows',view:'forms',rows:[
+   {pre:'go',opts:['went','gone'],ans:1,hint:{hi:'go → went → gone. "had" ke baad gone.',en:'go → went → gone. After "had": gone.'}},
+   {pre:'eat',opts:['ate','eaten'],ans:1,hint:{hi:'eat → ate → eaten. "had eaten".',en:'eat → ate → eaten. "had eaten".'}},
+   {pre:'see',opts:['seen','saw'],ans:0,hint:{hi:'see → saw → seen. "had seen".',en:'see → saw → seen. "had seen".'}},
+   {pre:'come',opts:['came','come'],ans:1,hint:{hi:'come → came → come. 3rd form phir se "come" hai.',en:'come → came → come. The 3rd form is "come" again.'}}]},
+ {id:'L5',type:'rows',view:'contrast',rows:[
+   {pre:'c1',opts:['I saw the bus leave','The bus was already gone'],ans:0,hint:{hi:'Yahan "had" nahi hai. Matlab: aap pahunche, PHIR bus chali.',en:'No "had" here. So: you arrived, THEN the bus left.'},after:['I reached','bus left']},
+   {pre:'c2',opts:['I saw the bus leave','The bus was already gone'],ans:1,hint:{hi:'"had left" = bus pehle hi ja chuki thi.',en:'"had left" = the bus left before you arrived.'},after:['bus left','I reached']}]},
+ {id:'L6',type:'rows',view:'trap',rows:[
+   {pre:'I had gone to my village last month.',opts:['Correct','Wrong'],ans:1,hint:{hi:'Yahan sirf EK past kaam hai. Toh simple past: "I went to my village last month."',en:'Only ONE past action here. So use simple past: "I went to my village last month."'}},
+   {pre:'d3',opts:['Correct','Wrong'],ans:0,hint:{hi:'Do kaam hain: mummy ne khana banaya (pehle), main ghar pahuncha (baad mein). Toh "had cooked" sahi hai.',en:'Two actions: mother cooked (first), I reached home (later). So "had cooked" is right.'}}]},
+ {id:'P1',type:'mcq',learn:true,say:'p1',stem:'When we reached the cinema, the film ________.',ask:{hi:'Sahi option chuno.',en:'Choose the right words.'},
+   opts:[{t:'had started',w:MSG.ok.m},{t:'has started',w:MSG.has.m},{t:'had start',w:{hi:'"had" ke baad 3rd form: start → started.',en:'After "had", use the 3rd form: start → started.'}},{t:'was start',w:MSG.nohad.m}],ans:0},
+ {id:'P2',type:'blank',learn:true,say:'p2',stem:'When I got to the canteen, the food ________.',verb:'finish',accept:['had finished','had already finished'],hint:{hi:'had + 3rd form of finish',en:'had + 3rd form of finish'}},
+ {id:'P3',type:'build',say:'p3',tiles:['the class','When','had','started.','I','has','logged in,','already'],target:'When I logged in, the class had already started.',alt:['When I logged in, the class had started already.']},
+ {id:'P4',type:'fix',say:'p4',words:'When I reached the office, my boss had went home.'.split(' '),wrong:7,fix:['go','gone','goes'],fixAns:1},
+ {id:'P5',type:'mcq',learn:true,say:'p5',stem:'By the time the doctor came, the pain had stopped.',ask:FIRST_Q,note:{hi:'"By the time" bhi "when" ki tarah kaam karta hai.',en:'"By the time" works like "when" here.'},
+   opts:[{t:'The doctor came',w:{hi:'"had stopped" dekho: dard PEHLE ruk chuka tha.',en:'Look at "had stopped": the pain stopped FIRST.'}},{t:'The pain stopped',w:{hi:'"had stopped" = pehle ho chuka tha. Doctor baad mein aaya.',en:'"had stopped" = it happened first. The doctor came later.'}}],ans:1},
+ {id:'P6',type:'write',learn:true,scene:{hi:'Ab aapki baari. Koi din yaad karo jab aap late the: class, bus, interview, shaadi. Jab aap pahunche, tab tak kya ho chuka tha?',en:'Your turn. Think of a day you were late: a class, a bus, an interview, a wedding. When you arrived, what had already happened?'},frame:'When I reached ______, ______ had already ______.',models:['m1','m2','m3']},
+ {id:'L7',type:'teach',view:'recap'}
+];
+const FLOW=[{id:'intro',type:'intro',sec:0},{id:'confPre',type:'conf',sec:0},...PRE.map(x=>({...x,sec:0,test:true})),...LEARN.map(x=>({...x,sec:1})),{id:'postIntro',type:'teach',view:'postIntro',sec:2},...POST.map(x=>({...x,sec:2,test:true})),{id:'confPost',type:'conf',sec:2},{id:'results',type:'results',sec:3},{id:'retIntro',type:'teach',view:'retIntro',sec:3},...RET.map(x=>({...x,sec:3,test:true})),{id:'retResults',type:'results',sec:3}];
+const IDX=id=>FLOW.findIndex(f=>f.id===id);
+const secItems=s=>FLOW.filter(f=>f.sec===s);
+
+/* ---------- screen state ---------- */
+let C={},t0=Date.now();
+function logEv(kind,id,extra){S.log.push(Object.assign({k:kind,id,at:Date.now()},extra||{}));if(S.log.length>400)S.log.shift();save()}
+function record(sc,a,ok,code){
+  const ms=Date.now()-t0;
+  if(sc.test)S.ans[sc.id]={a,ok,code:code||null,ms};
+  else if(!S.learn[sc.id])S.learn[sc.id]={first:ok,a,ms};
+  logEv('answer',sc.id,{a,ok,code:code||null,ms});
+}
+
+/* ---------- views ---------- */
+const V={};
+V.intro=()=>`<h1>Say what had already happened</h1>
+<p class="lead">${T({hi:'Is 10 minute ke lesson ke baad aap bol paoge ki past mein kisi cheez se <b>pehle</b> kya ho chuka tha. Jaise:',en:'After this 10-minute lesson, you can say what had <b>already</b> happened before something else in the past. Like this:'})}</p>
+${line('m3')}
+<ul class="list">
+<li><b>1</b><span><b>Check</b>: ${T({hi:'6 chhote sawaal. Koi marks nahi.',en:'6 quick questions. No marks.'})}</span></li>
+<li><b>2</b><span><b>Learn</b>: ${T({hi:'ek kahani, ek rule, phir practice.',en:'a story, one rule, then practice.'})}</span></li>
+<li><b>3</b><span><b>Check again</b>: ${T({hi:'dekho aapne kitna seekha.',en:'see how much you learned.'})}</span></li></ul>
+<div class="help"><p>${T({hi:'Samjhane ki bhasha upar se badal sakte ho: Hinglish ya English. English sentences hamesha English mein rahenge.',en:'You can switch the explanation language at the top: Hinglish or English. The English sentences always stay in English.'})}</p></div>
+<p class="small">${T({hi:'Har English sentence ke paas speaker button hai. Dabao aur suno.',en:'Tap the speaker next to any English sentence to hear it.'})}</p>`;
+V.conf=sc=>`<p class="kick">${sc.id==='confPre'?T({hi:'Shuru karne se pehle',en:'Before we start'}):T({hi:'Aakhri sawaal',en:'Last question'})}</p>
+<h2>${T({hi:'"The bus had left" jaise sentences bolne mein aap kitne confident ho?',en:'How confident do you feel using sentences like "The bus had left"?'})}</h2>
+<div class="opts">${[{hi:'Bilkul nahi',en:'Not confident'},{hi:'Thoda sa',en:'A little'},{hi:'Kaafi confident',en:'Quite confident'}].map((o,k)=>`<button class="opt${C.sel===k?' sel':''}" data-conf="${k}">${T(o)}</button>`).join('')}</div>`;
+function qHead(sc){
+  if(sc.test){const items=secItems(sc.sec).filter(f=>f.test),n=items.indexOf(sc)+1;
+    const lab=sc.sec===0?{hi:'Pehla check',en:'First check'}:sc.sec===2?{hi:'Final check',en:'Final check'}:{hi:'1 minute check',en:'1-minute check'};
+    return `<p class="kick">${T(lab)} · ${n} / ${items.length}</p>`+(n===1&&sc.sec===0?`<div class="help"><p>${T({hi:'Jo sahi lage, woh chuno. Nahi pata toh "Pata nahi" dabao. Guess se behtar hai.',en:'Pick what feels right. If you don\'t know, tap "Not sure". That is better than a guess.'})}</p></div>`:'');}
+  const pr=LEARN.filter(x=>/^P/.test(x.id)),n=pr.findIndex(x=>x.id===sc.id)+1;
+  return `<p class="kick">Practice · ${n} / ${pr.length}</p>`;
+}
+const stemHtml=sc=>sc.say?`<div class="line"><button class="say" data-say="${sc.say}" aria-label="Listen">${SPK}</button><p class="stem" style="margin-top:4px">${fmt(sc.stem)}</p></div>`:`<p class="stem">${fmt(sc.stem)}</p>`;
+V.mcq=sc=>`${qHead(sc)}${stemHtml(sc)}${sc.note?`<p class="small">${T(sc.note)}</p>`:''}<p class="ask">${T(sc.ask)}</p>
+<div class="opts">${sc.opts.map((o,k)=>`<button class="opt${optCls(sc,k)}" data-k="${k}">${esc(o.t||o)}</button>`).join('')}${sc.test?`<button class="opt ns${C.sel===-1?' sel':''}" data-k="-1">${T(NS)}</button>`:''}</div>`;
+function optCls(sc,k){if(sc.test)return C.sel===k?' sel':'';if(C.done&&k===sc.ans)return' ok';return (C.bad||[]).includes(k)?' bad':''}
+V.blank=sc=>`${qHead(sc)}${stemHtml(sc)}<p class="ask">${T({hi:'Khaali jagah bharo. Verb:',en:'Fill the gap. Verb:'})} <span class="verb">${esc(sc.verb)}</span></p>
+<input class="txt" id="in_${sc.id}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${T({hi:'Yahan likho',en:'Type here'})}" value="${esc(C.typed||'')}">
+<div class="row2">${sc.test?`<button class="ghost" data-ns="1">${T(NS)}</button>`:`<button class="ghost" data-hint="1">${T({hi:'Hint',en:'Hint'})}</button>`}</div>`;
+V.write=sc=>`${qHead(sc)}${sc.learn?`<h2>${T({hi:'Apna sentence',en:'Your own sentence'})}</h2>`:''}
+<p class="stem">${esc(T(sc.scene))}</p>${sc.use?`<p class="ask">${T(W_Q)} ${T({hi:'Use karo:',en:'Use:'})} <span class="verb">${esc(sc.use)}</span></p>`:''}
+${sc.frame?`<p class="small">${T({hi:'Is dhaanche mein likho:',en:'Use this frame:'})}</p><div class="frame">${esc(sc.frame)}</div>`:''}
+<textarea id="in_${sc.id}" placeholder="When I reached …" autocapitalize="sentences">${esc(C.typed||'')}</textarea>
+<div class="row2">${MICOK?`<button class="ghost" data-mic="1">${MIC}${T({hi:'Bolkar likho',en:'Speak'})}</button>`:''}${sc.test?`<button class="ghost" data-ns="1">${T(NS)}</button>`:''}</div>
+${C.done&&sc.models?`<div class="models"><p class="ask">${T({hi:'Aise bhi bol sakte ho:',en:'Other ways to say it:'})}</p>${sc.models.map(line).join('')}</div>`:''}`;
+V.story=()=>`<p class="kick">Learn · ${T({hi:'Ek kahani',en:'A short story'})}</p><h2>Rahul's interview day</h2>
+<p class="small">${T({hi:'Har line suno. Rangeen words pe dhyaan do.',en:'Listen to each line. Notice the coloured words.'})}</p>
+<div class="story">${['s1','s2','s3','s4'].map(line).join('')}</div>
+<p class="ask">${T({hi:'Jab Rahul bus stop pahuncha, bus kahan thi?',en:'When Rahul reached the bus stop, where was the bus?'})}</p>
+<div class="opts">${[{hi:'Bus stop pe khadi thi',en:'Still at the bus stop'},{hi:'Pehle hi ja chuki thi',en:'Already gone'}].map((o,k)=>`<button class="opt${C.done&&k===1?' ok':(C.bad||[]).includes(k)?' bad':''}" data-k="${k}">${T(o)}</button>`).join('')}</div>`;
+V.timeline=()=>`<p class="kick">Learn · ${T({hi:'Rule',en:'The rule'})}</p><h2>${T({hi:'Past mein do kaam. Pehle kaunsa hua?',en:'Two past actions. Which came first?'})}</h2>
+${tl('bus left','Rahul reached')}${line('t1')}
+<div class="help"><p>${T({hi:'Jab past mein <b>do kaam</b> hon, toh jo kaam <b>pehle</b> ho chuka tha, uske liye bolo:',en:'When there are <b>two actions</b> in the past, for the one that happened <b>first</b>, say:'})}</p>
+<div class="formula"><span class="chip">had</span>+<span class="chip">3rd form</span></div>
+<p>${T({hi:'Baad wala kaam normal simple past mein rehta hai: reached, came, got.',en:'The later action stays in normal simple past: reached, came, got.'})}</p></div>`;
+V.bridge=()=>S.lang==='hi'?`<p class="kick">Learn · Hindi se jodo</p><h2>Yeh idea aap pehle se jaante ho</h2>
+<p>Hindi mein hum "<b>chuka tha / chuki thi / chuke the</b>" bolte hain. English mein wahi hai <b>had + 3rd form</b>.</p>
+<div class="card"><div class="pair"><span>Bus ja <b>chuki thi</b>.</span><span class="ar">→</span>${line('b1')}</div><div class="pair"><span>Interview shuru ho <b>chuke the</b>.</span><span class="ar">→</span>${line('b2')}</div></div>
+<div class="help"><p><b>Dhyaan do:</b> "Main Goa gaya <b>tha</b>" ka matlab hamesha "had gone" nahi hota. Agar sirf ek kaam hai, toh bas: </p>${line('d1')}<p>"had" tabhi, jab matlab ho "<b>pehle hi ho chuka tha</b>".</p></div>`
+:`<p class="kick">Learn · A simple way to think</p><h2>"had" means: already, before that</h2>
+<p>Read <b>had + 3rd form</b> as "this was already finished before the other thing happened".</p>
+<div class="card">${line('b1')}<p class="small">= It was already gone before Rahul arrived.</p>${line('b2')}<p class="small">= They were already going on before he arrived.</p></div>
+<div class="help"><p><b>Careful:</b> "had" is not just "very old past". If there is only one past action, use simple past:</p>${line('d1')}</div>`;
+V.forms=sc=>`<p class="kick">Learn · ${T({hi:'Banane ka tareeka',en:'How to make it'})}</p><h2>had + 3rd form</h2>
+<p>${T({hi:'Good news: "had" kabhi nahi badalta. I had, she had, they had. Sab ke liye same.',en:'Good news: "had" never changes. I had, she had, they had. Same for everyone.'})}</p>
+<div class="tw"><table><thead><tr><th>1st form</th><th>2nd form</th><th>3rd form (after had)</th></tr></thead><tbody>
+${[['start','started','started'],['finish','finished','finished'],['leave','left','left'],['go','went','gone'],['eat','ate','eaten'],['see','saw','seen']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="v3">${r[2]}</td></tr>`).join('')}</tbody></table></div>
+<p>${T({hi:'Zyada verbs aasaan hain (started, finished). Galti in jaise verbs mein hoti hai, jahan 2nd aur 3rd form alag hain. "had" ke baad kaunsa aayega?',en:'Most verbs are easy (started, finished). Mistakes happen with verbs where the 2nd and 3rd forms differ. Which one comes after "had"?'})}</p>
+${rows(sc,r=>`<p style="margin:0 0 8px">had + <b>${esc(r.pre)}</b> → ?</p>`)}`;
+V.contrast=sc=>`<p class="kick">Learn · ${T({hi:'Ek chhota word, alag matlab',en:'One small word, a different meaning'})}</p><h2>${T({hi:'"left" ya "had left"?',en:'"left" or "had left"?'})}</h2>
+<p>${T({hi:'Dono sentence suno. Har ek ka matlab chuno.',en:'Listen to both sentences. Choose what each one means.'})}</p>
+${rows(sc,r=>line(r.pre),r=>tl(r.after[0],r.after[1]))}`;
+V.trap=sc=>`<p class="kick">Learn · ${T({hi:'Sabse common galti',en:'The most common mistake'})}</p><h2>${T({hi:'Sirf ek past kaam? Toh "had" nahi.',en:'Only one past action? Then no "had".'})}</h2>
+<p>${T({hi:'Bahut log "I had gone to Delhi last week" bolte hain jab unka matlab hai "I went". "had" ko hamesha ek doosre, baad wale past kaam ki zaroorat hoti hai.',en:'Many people say "I had gone to Delhi last week" when they mean "I went". "had" always needs a second, later past action.'})}</p>
+${rows(sc,r=>LINES[r.pre]?line(r.pre):`<p class="stem" style="margin:0 0 8px">${esc(r.pre)}</p>`)}`;
+V.recap=()=>`<p class="kick">Learn · ${T({hi:'Yaad rakho',en:'Remember'})}</p><h2>${T({hi:'3 cheezein',en:'3 things'})}</h2>
+<ul class="list"><li><b>1</b><span>${T({hi:'Past mein do kaam: jo <b>pehle</b> hua, uske liye <mark class="pp">had + 3rd form</mark>.',en:'Two past actions: for the one that happened <b>first</b>, use <mark class="pp">had + 3rd form</mark>.'})}</span></li>
+<li><b>2</b><span>${T({hi:'3rd form: had gone, had eaten, had seen. Not had went, had ate.',en:'3rd form: had gone, had eaten, had seen. Not had went, had ate.'})}</span></li>
+<li><b>3</b><span>${T({hi:'Sirf ek past kaam? Simple past: I went to Goa.',en:'Only one past action? Simple past: I went to Goa.'})}</span></li></ul>
+${tl('train left','I reached')}${line('m3')}`;
+V.postIntro=()=>`<p class="kick">Check again</p><h2>${T({hi:'Final check: 6 sawaal',en:'Final check: 6 questions'})}</h2>
+<p>${T({hi:'Pehle check jaise hi sawaal, par naye sentences. Koi hint nahi. Aaram se socho.',en:'The same kind of questions as the first check, but new sentences. No hints. Take your time.'})}</p>`;
+V.retIntro=()=>`<p class="kick">${T({hi:'Wapas swagat hai',en:'Welcome back'})}</p><h2>${T({hi:'1 minute check: 3 sawaal',en:'1-minute check: 3 questions'})}</h2>
+<p>${T({hi:'Ek din baad yaad rehna hi asli seekhna hai. Dekhte hain kitna yaad hai.',en:'Remembering after a day is what real learning looks like. Let\'s see what stayed.'})}</p>`;
+function rows(sc,head,after){
+  C.rows=C.rows||{};
+  return sc.rows.map((r,i)=>{const st=C.rows[i]||{};return `<div class="rowq">${head(r)}<div class="opts">${r.opts.map((o,k)=>`<button class="opt${st.ok&&k===r.ans?' ok':(st.bad||[]).includes(k)?' bad':''}" data-r="${i}" data-k="${k}">${esc(o)}</button>`).join('')}</div>${st.bad&&st.bad.length&&!st.ok?`<p class="hint">${esc(T(r.hint))}</p>`:''}${st.ok&&after?`<div class="after">${after(r)}</div>`:''}${st.ok&&!after?`<p class="small" style="margin:10px 0 0">${esc(T(r.hint))}</p>`:''}</div>`}).join('');
+}
+V.teach=sc=>V[sc.view](sc);
+V.rows=sc=>V[sc.view](sc);
+V.build=sc=>{C.pick=C.pick||[];return `${qHead(sc)}<h2>${T({hi:'Sentence banao',en:'Build the sentence'})}</h2>
+<p>${T({hi:'Words ko sahi order mein tap karo. Ek word extra hai.',en:'Tap the words in the right order. One word is extra.'})}</p>
+<div class="ans tiles" aria-label="Your sentence">${C.pick.map(k=>`<button class="tile" data-un="${k}">${esc(sc.tiles[k])}</button>`).join('')}</div>
+<div class="tiles">${sc.tiles.map((t,k)=>C.pick.includes(k)?'':`<button class="tile" data-tile="${k}">${esc(t)}</button>`).join('')}</div>
+${C.done?`<div class="models">${line(sc.say)}</div>`:''}`};
+V.fix=sc=>`${qHead(sc)}<h2>${T({hi:'Galti dhundo',en:'Find the mistake'})}</h2>
+<p>${T({hi:'Is sentence mein ek word galat hai. Us pe tap karo.',en:'One word in this sentence is wrong. Tap it.'})}</p>
+<div class="tiles">${sc.words.map((w,k)=>`<button class="word${k===sc.wrong&&C.found?' ok':(C.miss||[]).includes(k)?' bad':''}" data-w="${k}">${esc(w)}</button>`).join('')}</div>
+${C.found?`<p class="ask">${T({hi:'"went" ki jagah kya aayega?',en:'What should replace "went"?'})}</p><div class="opts">${sc.fix.map((o,k)=>`<button class="opt${C.done&&k===sc.fixAns?' ok':(C.bad||[]).includes(k)?' bad':''}" data-k="${k}">had ${esc(o)}</button>`).join('')}</div>`:''}
+${C.done?`<div class="models">${line(sc.say)}</div>`:''}`;
+V.results=sc=>{
+  const pre=PRE.filter(q=>S.ans[q.id]&&S.ans[q.id].ok).length,post=POST.filter(q=>S.ans[q.id]&&S.ans[q.id].ok).length;
+  const ret=RET.some(q=>S.ans[q.id])?RET.filter(q=>S.ans[q.id]&&S.ans[q.id].ok).length:null;
+  const by=(set,k)=>{const qs=set.filter(q=>q.skill===k);return [qs.filter(q=>S.ans[q.id]&&S.ans[q.id].ok).length,qs.length]};
+  const bar=(cls,lab,[a,b])=>!b?'':`<div class="bar ${cls}"><span>${lab}</span><i><b style="width:${b?a/b*100:0}%"></b></i><em>${a} / ${b}</em></div>`;
+  const nsPre=PRE.filter(q=>S.ans[q.id]&&S.ans[q.id].a==='(not sure)').length,nsPost=POST.filter(q=>S.ans[q.id]&&S.ans[q.id].a==='(not sure)').length;
+  const own=S.ans.B6&&S.ans.B6.ok;
+  const weak=['M','F','D','P'].find(k=>{const[a,b]=by(POST,k);return a<b});
+  const tips={M:{hi:'Matlab pe kaam karo: har "had" sentence mein pucho, "pehle kya hua?"',en:'Work on meaning: for every "had" sentence, ask "what happened first?"'},F:{hi:'3rd forms dohrao: gone, eaten, seen, left, come.',en:'Review 3rd forms: gone, eaten, seen, left, come.'},D:{hi:'Yaad rakho: sirf ek past kaam ho toh "had" nahi. "I went", "I bought".',en:'Remember: only one past action means no "had". "I went", "I bought".'},P:{hi:'Roz ek sentence bolo: "When I reached …, … had already …"',en:'Say one sentence a day: "When I reached …, … had already …"'}};
+  const confL=[{hi:'bilkul nahi',en:'not confident'},{hi:'thoda sa',en:'a little'},{hi:'kaafi',en:'quite confident'}];
+  const due=S.done&&Date.now()-S.done>20*3600e3;
+  return `<p class="kick">${T({hi:'Aapka result',en:'Your result'})}</p>
+<p class="big">${pre} → ${post}<span style="font-size:.45em;color:var(--mute)"> / 6</span></p>
+<h2>${post>pre?T({hi:`Aapne ${post-pre} sawaal zyada sahi kiye.`,en:`You got ${post-pre} more right than at the start.`}):post===6?T({hi:'Sab sahi. Shabaash!',en:'All correct. Well done!'}):T({hi:'Is baar score nahi badha. Koi baat nahi, neeche dekho kya practice karna hai.',en:'Your score did not go up this time. That is fine; see below what to practise.'})}</h2>
+${['M','F','D','P'].map(k=>`<div class="skill"><h3>${T(SK[k])}</h3>${bar('pre',T({hi:'Pehle',en:'Before'}),by(PRE,k))}${bar('post',T({hi:'Baad mein',en:'After'}),by(POST,k))}${ret!=null?bar('ret',T({hi:'1 din baad',en:'Next day'}),by(RET,k)):''}</div>`).join('')}
+<p class="small">${T({hi:`"Pata nahi": pehle ${nsPre}, baad mein ${nsPost}.`,en:`"Not sure" answers: ${nsPre} before, ${nsPost} after.`})}${S.conf.confPre!=null&&S.conf.confPost!=null?' '+T({hi:`Confidence: pehle ${T(confL[S.conf.confPre])}, ab ${T(confL[S.conf.confPost])}.`,en:`Confidence: ${T(confL[S.conf.confPre])} before, ${T(confL[S.conf.confPost])} now.`}):''}</p>
+<div class="card"><h2>${own?T({hi:'Aapne khud ka sahi sentence banaya',en:'You made your own correct sentence'}):T({hi:'Agla kadam',en:'Next step'})}</h2><p>${own?T({hi:'Yahi asli goal hai: bina options ke, khud se bolna.',en:'That is the real goal: saying it yourself, with no options to pick from.'})+' ':''}${weak?T(tips[weak]):''}</p></div>
+<div class="card"><h2>${T({hi:'Aaj hi use karo',en:'Use it today'})}</h2><p>${T({hi:'Aaj kisi dost ya family ko ek sentence bolo, apne din ke baare mein: "When I reached …, … had already …"',en:'Today, say one sentence to a friend or family member about your day: "When I reached …, … had already …"'})}</p></div>
+${sc.id==='results'?`<div class="card"><h2>${T({hi:'Kal wapas aao',en:'Come back tomorrow'})}</h2><p>${due?T({hi:'1 minute check ab ready hai.',en:'Your 1-minute check is ready now.'}):T({hi:'Kal 1 minute ka check milega. Ek din baad yaad rehna hi asli seekhna hai.',en:'Tomorrow you get a 1-minute check. Remembering after a day is what real learning looks like.'})}</p>${due?'':`<button class="linkbtn" data-ret="1">${T({hi:'Tester ho? Abhi karo',en:'Testing this? Run it now'})}</button>`}</div>`:''}
+<div class="row2"><button class="ghost" data-copy="1">${T({hi:'Result copy karo',en:'Copy results'})}</button><button class="ghost" data-reset="1">${C.resetAsk?T({hi:'Pakka? Phir se tap karo',en:'Sure? Tap again'}):T({hi:'Shuru se karo',en:'Start over'})}</button></div>
+<p class="small" id="copied"></p>`;
+};
+
+/* ---------- render ---------- */
+const MICOK=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+function cur(){return FLOW[Math.min(S.i,FLOW.length-1)]}
+function render(keep){
+  const sc=cur();
+  if(!keep){C={};t0=Date.now();hideFb()}
+  $('#main').innerHTML=V[sc.type](sc);
+  $('#lang').textContent=S.lang==='hi'?'Hinglish':'English';
+  document.documentElement.lang=S.lang==='hi'?'en-IN':'en';
+  [0,1,2].forEach(s=>{const items=secItems(s),k=items.indexOf(sc);const p=sc.sec>s?100:sc.sec<s?0:Math.round(k/items.length*100);
+    $('#g'+s+' b').style.width=p+'%';$('#g'+s).classList.toggle('on',sc.sec===s)});
+  const inp=$('#in_'+sc.id);if(inp){inp.addEventListener('input',()=>{C.typed=inp.value;if(sc.test||!C.done)setGo()});}
+  setGo();
+}
+function setGo(){
+  const sc=cur(),g=$('#go');let label='Next',on=true;
+  const nx=T({hi:'Aage',en:'Next'}),ck=T({hi:'Check karo',en:'Check'});
+  switch(sc.type){
+    case'intro':label=T({hi:'Shuru karo',en:'Start'});break;
+    case'conf':on=C.sel!=null;label=nx;break;
+    case'results':label=sc.id==='results'&&S.done&&Date.now()-S.done>20*3600e3?T({hi:'1 minute check shuru karo',en:'Start 1-minute check'}):T({hi:'Ho gaya',en:'Done'});on=label!==T({hi:'Ho gaya',en:'Done'});break;
+    case'teach':label=sc.view==='recap'?T({hi:'Final check shuru karo',en:'Start the final check'}):sc.view==='postIntro'||sc.view==='retIntro'?T({hi:'Shuru karo',en:'Start'}):nx;break;
+    case'rows':on=sc.rows.every((r,i)=>C.rows&&C.rows[i]&&C.rows[i].ok);label=nx;break;
+    case'story':on=!!C.done;label=nx;break;
+    default:
+      if(sc.test){on=sc.type==='mcq'?C.sel!=null:!!(C.typed&&C.typed.trim());label=nx}
+      else if(sc.type==='mcq'||sc.type==='fix'){on=!!C.done;label=nx}
+      else if(sc.type==='build'){on=C.done||(C.pick&&C.pick.length>2);label=C.done?nx:ck}
+      else{on=C.done||!!(C.typed&&C.typed.trim());label=C.done?nx:ck}
+  }
+  g.textContent=label;g.disabled=!on;
+}
+function fb(kind,title,body,extra){const f=$('#fb');f.className='fb '+kind;f.hidden=false;f.innerHTML=`<b>${esc(title)}</b>${body?`<p>${esc(body)}</p>`:''}${extra||''}`}
+function hideFb(){const f=$('#fb');f.hidden=true;f.innerHTML=''}
+function next(){S.i=Math.min(S.i+1,FLOW.length-1);save();render();window.scrollTo(0,0)}
+const okT=()=>T({hi:'Sahi!',en:'Correct!'}),badT=()=>T({hi:'Abhi nahi',en:'Not yet'});
+
+/* ---------- actions ---------- */
+$('#go').addEventListener('click',()=>{
+  const sc=cur();
+  if(sc.type==='conf'){S.conf[sc.id]=C.sel;logEv('conf',sc.id,{v:C.sel});if(sc.id==='confPost'&&!S.done)S.done=Date.now();return next()}
+  if(sc.type==='results'){if(sc.id==='results')next();return}
+  if(sc.test){
+    if(sc.type==='mcq')record(sc,C.sel===-1?'(not sure)':sc.opts[C.sel],C.sel===sc.ans);
+    else if(sc.type==='blank'){const a=C.typed.trim();if(a==='(not sure)')record(sc,a,false);else{const r=blankCheck(a,sc.accept);record(sc,a,r.code==='ok',r.code)}}
+    else{const a=C.typed.trim();if(a==='(not sure)')record(sc,a,false);else{const r=analyze(a,sc.cfg);record(sc,a,r.code==='ok',r.code)}}
+    if(sc.id==='R3')S.retDone=Date.now();
+    return next();
+  }
+  if(C.done||['intro','teach','rows','story'].includes(sc.type))return next();
+  if(sc.type==='blank')return checkBlank(sc);
+  if(sc.type==='write')return checkWrite(sc);
+  if(sc.type==='build')return checkBuild(sc);
+});
+function checkBlank(sc){
+  C.tries=(C.tries||0)+1;const r=blankCheck(C.typed,sc.accept);
+  if(r.code==='ok'){C.done=true;record(sc,C.typed,C.tries===1);fb('ok',okT(),T({hi:'Khana pehle khatam ho chuka tha, aap baad mein pahunche.',en:'The food finished first; you got there later.'}))}
+  else if(C.tries>=2){C.done=true;record(sc,C.typed,false,r.code);fb('bad',badT(),msg(r,'m')+' '+T({hi:'Sahi jawab:',en:'Answer:'})+' had finished.')}
+  else fb('bad',T(MSG[r.code].t),msg(r,'m'));
+  setGo();
+}
+async function checkWrite(sc){
+  const text=(C.typed||'').trim();const r=analyze(text,null);
+  C.done=true;record(sc,text,r.code==='ok',r.code);
+  fb(r.code==='ok'?'ok':'bad',T(MSG[r.code].t),msg(r,'m'),`<div class="coach" id="coach">${T({hi:'Coach dekh raha hai…',en:'Coach is reading…'})}</div>`);
+  render(true);setGo();
+  const c=await coach(text,'Learner describes a time they arrived late and something had already happened.');
+  const el=$('#coach');if(!el)return;
+  if(c){el.innerHTML=`<b style="font-size:15px">Coach</b>${c.corrected&&norm(c.corrected)!==norm(text)?`<p>${T({hi:'Behtar:',en:'Better:'})} ${esc(c.corrected)}</p>`:''}<p>${esc(c.tip)}</p>`;logEv('coach',sc.id,{v:c.verdict})}
+  else el.remove();
+}
+function checkBuild(sc){
+  C.tries=(C.tries||0)+1;const s=C.pick.map(k=>sc.tiles[k]).join(' ');
+  if([sc.target,...sc.alt].map(norm).includes(norm(s))){C.done=true;record(sc,s,C.tries===1);fb('ok',okT(),T({hi:'Class pehle shuru ho chuki thi, aap baad mein login hue.',en:'The class started first; you logged in later.'}))}
+  else{const why=C.pick.some(k=>sc.tiles[k]==='has')?MSG.has.m:{hi:'Order dobara dekho. "When I logged in," se shuru karo, phir batao kya ho chuka tha.',en:'Check the order. Start with "When I logged in," then say what had already happened.'};
+    if(C.tries>=3){C.done=true;record(sc,s,false);fb('bad',badT(),T({hi:'Sahi sentence:',en:'Correct sentence:'})+' '+sc.target)}else fb('bad',badT(),T(why))}
+  render(true);
+}
+$('#main').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const sc=cur(),d=b.dataset;
+  if(d.say)return say(d.say,b);
+  if(d.conf!=null){C.sel=+d.conf;return render(true)}
+  if(d.copy)return copyResults();
+  if(d.reset){if(!C.resetAsk){C.resetAsk=true;return render(true)}const lang=S.lang;S=fresh();S.lang=lang;save();return render()}
+  if(d.ret){S.done=Date.now()-21*3600e3;save();return render(true)}
+  if(d.ns){C.typed='(not sure)';const i=$('#in_'+sc.id);if(i)i.value=C.typed;return setGo()}
+  if(d.hint){fb('info',T({hi:'Hint',en:'Hint'}),T(sc.hint));logEv('hint',sc.id);return}
+  if(d.mic)return listen(sc,b);
+  if(d.tile!=null){C.pick.push(+d.tile);hideFb();return render(true)}
+  if(d.un!=null){C.pick=C.pick.filter(k=>k!==+d.un);hideFb();return render(true)}
+  if(d.w!=null){if(C.found)return;const k=+d.w;if(k===sc.wrong){C.found=true;fb('info',T({hi:'Haan, yahi word!',en:'Yes, that word!'}),T({hi:'"had" ke baad 2nd form nahi aata.',en:'The 2nd form never comes after "had".'}))}else{C.miss=(C.miss||[]).concat(k);fb('bad',T({hi:'Yeh word theek hai',en:'This word is fine'}),T({hi:'"had" ke just baad wala word dekho.',en:'Look at the word right after "had".'}))}return render(true)}
+  if(d.r!=null){const i=+d.r,k=+d.k,r=sc.rows[i];C.rows=C.rows||{};const st=C.rows[i]=C.rows[i]||{bad:[]};if(st.ok)return;
+    if(k===r.ans){st.ok=true;if(!S.learn[sc.id+'.'+i])S.learn[sc.id+'.'+i]={first:!st.bad.length};logEv('answer',sc.id+'.'+i,{ok:true,tries:st.bad.length+1})}else{st.bad.push(k);logEv('answer',sc.id+'.'+i,{ok:false,a:r.opts[k]})}
+    return render(true)}
+  if(d.k!=null){const k=+d.k;
+    if(sc.test){C.sel=k;return render(true)}
+    if(C.done)return;
+    if(sc.type==='story'){if(k===1){C.done=true;record(sc,'gone',!(C.bad||[]).length);fb('ok',okT(),T({hi:'"had already left" = bus Rahul ke aane se pehle ja chuki thi.',en:'"had already left" = the bus left before Rahul arrived.'}))}else{C.bad=(C.bad||[]).concat(k);fb('bad',badT(),T({hi:'"had already left" dobara suno. Bus pehle hi…?',en:'Listen to "had already left" again. The bus was already…?'}))}return render(true)}
+    if(sc.type==='fix'){if(k===sc.fixAns){C.done=true;record(sc,'gone',!(C.bad||[]).length&&!(C.miss||[]).length);fb('ok',okT(),'go → went → gone. had gone.')}else{C.bad=(C.bad||[]).concat(k);fb('bad',badT(),T({hi:'"had" ke baad 3rd form: go → went → ?',en:'After "had", the 3rd form: go → went → ?'}))}return render(true)}
+    const o=sc.opts[k];
+    if(k===sc.ans){C.done=true;record(sc,o.t,!(C.bad||[]).length);fb('ok',okT(),T(o.w))}
+    else{C.bad=(C.bad||[]).concat(k);if(C.bad.length>=2){C.done=true;record(sc,o.t,false);fb('bad',badT(),T(o.w)+' '+T({hi:'Sahi jawab:',en:'Answer:'})+' '+sc.opts[sc.ans].t)}else fb('bad',badT(),T(o.w))}
+    render(true);
+  }
+});
+$('#lang').addEventListener('click',()=>{S.lang=S.lang==='hi'?'en':'hi';save();const f=$('#fb'),keepFb=!f.hidden;render(true);if(!keepFb)hideFb();logEv('lang',S.lang)});
+function listen(sc,btn){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  try{const r=new R();r.lang='en-IN';r.interimResults=false;r.maxAlternatives=1;
+    btn.disabled=true;btn.lastChild.textContent=T({hi:' Sun raha hoon…',en:' Listening…'});
+    r.onresult=e=>{const t=e.results[0][0].transcript;C.typed=t;const i=$('#in_'+sc.id);if(i)i.value=t;logEv('speak',sc.id,{a:t});setGo()};
+    r.onend=()=>{btn.disabled=false;btn.lastChild.textContent=T({hi:'Bolkar likho',en:'Speak'})};
+    r.onerror=()=>{fb('info',T({hi:'Mic nahi chala',en:'The mic did not work'}),T({hi:'Koi baat nahi, type kar do.',en:'No problem, please type instead.'}))};
+    r.start();
+  }catch(e){fb('info',T({hi:'Mic nahi chala',en:'The mic did not work'}),T({hi:'Koi baat nahi, type kar do.',en:'No problem, please type instead.'}))}
+}
+function copyResults(){
+  const L=[`Past perfect module results (${new Date().toLocaleString()})`,`Help language: ${S.lang==='hi'?'Hinglish':'English'}`,`Confidence before/after (0-2): ${S.conf.confPre}/${S.conf.confPost}`];
+  [['PRE',PRE],['POST',POST],['NEXT DAY',RET]].forEach(([n,set])=>{L.push('',n);set.forEach(q=>{const a=S.ans[q.id];if(a)L.push(`${q.id} [${q.skill}] ${a.ok?'RIGHT':'wrong'} ${Math.round(a.ms/1000)}s  "${a.a}"${a.code?' ('+a.code+')':''}`)})});
+  L.push('','LESSON (first try right?)');Object.keys(S.learn).forEach(k=>L.push(`${k}: ${S.learn[k].first?'yes':'no'}${S.learn[k].a?'  "'+S.learn[k].a+'"':''}`));
+  L.push('',`Listens: ${S.log.filter(x=>x.k==='listen').length}, hints: ${S.log.filter(x=>x.k==='hint').length}, total minutes: ${Math.round(((S.done||Date.now())-S.t0)/60000)}`);
+  const text=L.join('\n'),out=$('#copied');
+  const shown=()=>{out.textContent=T({hi:'Copy ho gaya. WhatsApp pe paste karo.',en:'Copied. Paste it into WhatsApp or email.'})};
+  try{navigator.clipboard.writeText(text).then(shown,()=>{out.textContent=text})}catch(e){out.textContent=text}
+}
+/* resume: if the next-day check is due, open results so the learner sees it */
+if(S.done&&!S.retDone&&Date.now()-S.done>20*3600e3&&S.i>=IDX('results'))S.i=IDX('results');
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+# Chuka: teaching one piece of the past perfect
+
+**Live link:** _to be added after deploy_ · **Learner:** Indian adult, 18–35, intermediate, thinks in Hindi (or another Indian language), low-cost Android, short sessions, wants to *speak* English for work.
+
+**Learning outcome (one line):** After this lesson, the learner can **say out loud** what had already happened before a past moment, using *had + 3rd form*, and uses *had* **only** there.
+> *"When I reached the bus stop, the bus had already left."*
+
+Module: **Pre-test** (quick check) → **Lesson** (learn + practise + speak with Meera) → **Post-test** (final check) → **next-day check**. About 18 minutes, plus 1 minute the next day. That figure is an estimate until it's timed with real learners (§10).
+
+This document answers the brief's questions in order. Supporting material is in `appendix/`.
+
+---
+
+## 1. Scope: which piece, and what was left out
+
+**Taught:** past perfect for **an action already finished before a past moment**. Statements only, in two everyday frames:
+- *"When I reached …, … had already …"*: the interview-late story.
+- *"By the time I left …, I had …"*: the "tell me about your last job" story.
+
+**The rule as taught:** *had + 3rd form = already done **before a past moment you're talking about**.*
+
+The usual rule ("two past actions → the first gets *had*") was rejected. It teaches overuse (*"I woke up, had eaten, left"*). This learner already over-uses *had* (§3).
+
+**Smallest usable piece:** one meaning, one form, two frames. That's enough to answer "You're late. What happened?" or "Tell me about your last job" in an interview after one session.
+
+| Left out | Why |
+|---|---|
+| Negatives (*hadn't*) and questions (*Had you…?*) | Each is a new form. Two new forms in one session dilutes the one that matters. |
+| Reported speech (*He said he had…*), third conditional | Different meanings (backshift, hypothetical). They would blur the one idea. |
+| Past perfect continuous | A second new form. |
+| *before/after* sentences | The order is already clear there, so simple past is fine. Teaching *had* there feeds overuse. |
+| Every irregular verb | Only the verbs behind real errors: *gone, eaten, seen, come, taken, written, done, given*. |
+
+## 2. Flow: why this order
+
+| # | Step | Why here |
+|---|---|---|
+| 0 | **One onboarding screen**: choose the explanation language; "grammar only, never accent"; recordings stay on the phone | Reach the content fast. The mic permission is asked on first use, where its purpose is obvious. |
+| 1 | **Pre-test**: 9 items + 2 spoken, no hints, a "Not sure" option, no score shown | A clean baseline. Trying first also primes learning (pretesting effect). Hiding the score avoids discouraging them. |
+| 2 | **Intro**: the learner's *own* pre-test sentence, plus the goal and "tomorrow, a 1-minute check" | Attention and relevance: *their* mistake, not a textbook's. Stating the goal and the check sets expectations. |
+| 3 | **Story** (animated): the marigold bus ① drives off at 9:00, then Rahul ② arrives at 9:05. "Where was the bus?" | Meaning before form. They notice what *had* does before anyone names it. |
+| 4 | **Rule + timeline** | One rule, shown as a picture and as words. |
+| 5 | **Hindi bridge**: *chuka tha* = had + 3rd form; *tha* ≠ had | Links to what they know and defuses the main trap (§3). |
+| 6 | **Form table**, then **choose the form with the table hidden** | Show the pattern, then make them recall it, not copy it. |
+| 7 | **Contrast**: *left* vs *had left* | One word apart; the difference teaches. |
+| 8 | **Explain why** | Saying why exposes the wrong ideas ("it's very old", "it comes second"). |
+| 9 | **When NOT to use *had*** | Prevents overuse. Correct and incorrect uses are mixed. |
+| 10 | **Practice, support fading**: choose → tap tiles → find and fix → type | Each task gives less help than the one before: recognition, then production. |
+| 11 | **Extra item** for any skill they missed on the first try | No gap left behind. Strong learners aren't slowed. |
+| 12 | **Speak with Meera**: 3 interview questions, out loud | The real task. Speaking is the outcome, so it's the main activity. |
+| 13 | **Recap**: 3 lines | One clear picture before testing. |
+| 14 | **Post-test**: the other parallel form, no overlap with the lesson | Measures learning, not memory of lesson sentences. |
+| 15 | **Next-day check**: 4 items, including 1 spoken | Separates learning from short-term performance. |
+
+## 3. Mistakes this learner will make, and what the lesson does
+
+| Expected mistake | Why it happens | Prevention | Detection and fix |
+|---|---|---|---|
+| ***had* for one past action**: *"I had gone to Goa last year"* | Hindi *"gaya **tha**"* is plain past but looks like *had gone* (documented in Indian English: Sailaja 2009) | Hindi bridge (*tha* ≠ had), the when-NOT step, a story where *had* always has a past moment | Discrimination test items. Feedback: "There's no other past moment…" |
+| ***had* in a plain sequence** | Over-applying "first action gets had" | The rule is taught as "before a past moment", not "first of two" | Sequence items. "The order is already clear…" |
+| **Wrong 3rd form**: *had went, had took* | 2nd and 3rd forms differ only in irregular verbs | Table, then recall with the table hidden, then find-and-fix *had went* | The checker flags the word. 1st miss: "Look at the word after *had*." 2nd: *went → gone*. |
+| ***had* on the later action, or on both** | Unclear which event is "before" | Numbered marks ① ② on every example, and a timeline | `order` / `both` codes: "had goes only with the earlier action". |
+| ***has/have* instead of *had*** | Present perfect is better known | A distractor in practice | `has`: "has/have connects to now". |
+| **No past moment**: *"The film had started."* | They drop the frame | Every example and frame includes *When / By the time* | Accepted as natural when the question gives the moment (2/3 on the spoken rubric), and coached. |
+
+**Feedback when they get it wrong in speech:** the first miss gets a hint, not the answer ("Which action happened FIRST?"). The second shows the fix. The third shows a model they must say aloud once. The evidence favours making learners correct themselves (Lyster & Saito 2010). Only the first try counts in the learning log.
+
+## 4. Explanations and examples
+
+- **"Before a past moment", not "the first of two actions":** this one rule also explains when *not* to use *had*.
+- **Picture + words + the same marks everywhere:** marigold ① is the action already done, a blue ring ② is the past moment. The animated bus, the timeline and the sentence highlights all use the same marks, so they read as one idea. The number is always there too, for colour-blind users and bright sunlight.
+- **One story, the learner's situation:** Rahul is late for an interview (bus gone, interview started, other candidates already there, HR already read his CV). Every example is something an 18–35 job-seeker lives through, and Meera's questions are real interview questions.
+- **Test sentences come from different everyday Indian scenes** (ATM cash run out, wedding hall, exam bell, bakery's last cake). They never reuse lesson sentences, so a score can't come from memory.
+- **Verbs:** regular verbs to show the pattern; the error-prone irregulars (*go/gone, eat/eaten, see/seen, come/come*) for the practice that matters.
+
+## 5. Question types, and what each does
+
+| Type | What it does for the learner |
+|---|---|
+| Which happened first? | Checks meaning without needing the form. |
+| What does this mean? (a simple-past sentence) | Shows they know *had* changes the meaning. |
+| Which answer is correct? (one action, or a sequence) | Discrimination: catches people who add *had* everywhere. |
+| Choose the form (the wrong options are real errors) | Recognition, with feedback specific to each error. |
+| Fill the gap with the given verb | Recall of the form. |
+| Tap tiles to build the sentence (lowercase, 2 extra words) | Builds the clause without typing on a phone. The casing doesn't give away the order. |
+| Find and fix the wrong word | Noticing the error in someone else's sentence first. |
+| Explain why (the wrong options are the misconceptions) | Self-explanation: surfaces and corrects wrong ideas. |
+| **Speak to Meera, or tell your friend** | **Producing it in speech: the outcome itself.** |
+
+## 6. Screen elements, and why
+
+| Element | Why |
+|---|---|
+| **Progress bar + "3 / 12"** at the top | Short phone sessions: they always know how much is left. |
+| **One primary button in the thumb zone**, moved out of the keyboard's way | One-handed use on a cheap Android. One clear next action per screen. |
+| **Disabled buttons say why** ("Choose an option first") | No dead ends without explanation. |
+| **Feedback card above the button** that says *why*, in the chosen language; "Almost! Try once more" first | Specific, task-focused feedback. Never "Wrong!" or about the person. |
+| **"Not sure"** in tests | A guess hides the baseline; "Not sure" is honest data and lowers pressure. |
+| **No hints in tests**; a "Test" pill | Scores stay honest, and learners know why help is gone. |
+| **Listen button on every English sentence** | Listening support. Audio and text always together, since text helps second-language learners. |
+| **"Rule" bottom sheet** in lessons (laptop: a side panel) | Help on demand without cluttering the screen. |
+| **Mic states**: ready → listening (ring with voice level, 12 s timer) → "Meera is listening…" → your words as a chat bubble | Every state is visible. The timer gives interview pace without stress. |
+| **Your words, with the wrong word underlined** | They see exactly what *they* said. Browser speech recognition would have silently turned *had went* into *had gone*. |
+| **"Did we hear you wrong? Say it again"** | Speech recognition makes mistakes; the learner is never blamed for one. |
+| **Calm look**: warm paper background, dark ink, a serif display font that needs no download, one accent | Readable and calm on a cheap phone; colour reserved for grammar. |
+
+## 7. Language: mother tongue, English, script
+
+- **Explanations:** Hinglish in **Roman script** for Hindi speakers; simple English for speakers of other Indian languages. The learner chooses on the first screen. Hinglish is pre-selected from the phone's language (Hindi/Marathi/Urdu, and English-India), and they can switch anytime.
+- **Why Hindi at all:** the key trap is Hindi-specific. *chuka tha* = had; plain *tha* ≠ had. That bridge only works in Hindi.
+- **Why Roman script:** it's how 18–35 Indians write Hindi on WhatsApp. Grammar words (*had, 3rd form*) stay in English, as taught in school.
+- **Why English for other mother tongues:** a Hindi bridge doesn't help a Tamil speaker, and I won't machine-translate grammar explanations. Each language's bridge needs a native speaker.
+- **Always English:** every example, every practice sentence, Meera, and the tests.
+
+## 8. Measuring learning
+
+| | Pre-test | Post-test | Next day |
+|---|---|---|---|
+| Items | 9 + 2 spoken | 9 + 2 spoken (parallel form) | 4 incl. 1 spoken |
+| Skills | Meaning ×3, Form ×3, When to use ×3, Speaking ×2 | same, same positions, matched difficulty | one of each |
+
+- **Fair comparison:** two parallel forms, A and B. Half of learners get A first, half get B. No test sentence, scene or model answer appears in the lesson. Spoken test items show times only, never the ① ② timeline, which would give the answer away.
+- **Fixed scoring:** a rule-based checker with unit tests is the only scorer. Gemini only writes down what was said, word for word. Spoken answers also get a 0–3 rubric: *had* on the earlier action, correct 3rd form, past moment in simple past.
+- **How we know they can *use* it, not just finished:**
+  - the spoken answer to a new situation is correct;
+  - **and** the when-to-use items are correct (they hold back *had* where it's wrong);
+  - **and** both still hold **the next day**.
+- **Also captured:** "Not sure" count before and after; confidence before and after (shown to the learner if it doesn't match their score); minutes per step; listens; hints; first-try results per lesson item.
+- **Honest limits:**
+  - 11 items is a quick check, not a high-stakes test.
+  - The checker covers one structure, and transcription accuracy on Indian-accented speech must be checked against human transcripts (TESTING.md).
+  - The next-day check depends on the learner coming back.
+
+## 9. What I looked at before building
+
+- **Grammar:** Swan, *Practical English Usage*, and Murphy, *English Grammar in Use* (past perfect as "earlier past"; unnecessary with *before/after*). Past perfect sits at B1 in the British Council/EAQUALS Core Inventory.
+- **Indian English:** past perfect used for simple past (Sailaja, *Indian English*, 2009), which became the core design target.
+- **How people learn:**
+  - Meaning before form (Schmidt 1990).
+  - Focus on form (Long; Ellis).
+  - Retrieval practice (Roediger & Karpicke 2006).
+  - Worked examples and cognitive load (Sweller).
+  - Self-explanation (Chi 1994).
+  - Corrective feedback, prompts over recasts (Lyster & Ranta 1997; Lyster & Saito 2010).
+  - Spacing (Cepeda 2006).
+  - Mayer's multimedia principles; Gagné's nine events and Merrill's first principles as structure checks.
+- **Apps:**
+  - Duolingo: one idea per screen, instant feedback, a placement check.
+  - AI conversation tutors: speaking as the main activity, but most use speech recognition that hides grammar errors.
+  - WhatsApp-style Hinglish.
+- **Research summary:** `appendix/research-report.md` covers retention, habits, comfortable UI, and ADDIE/Bloom/Gagné applied to this app.
+
+## 10. Testing with a real learner, and what changed
+
+_To fill after testing (TESTING.md has the script):_
+- **Who:** age, mother tongue, phone, English level (not fluent).
+- **What I saw:**
+  - pre → post → next-day scores;
+  - the spoken answers verbatim;
+  - where they hesitated;
+  - what they misread;
+  - real total time.
+- **What I changed, and why:**
+
+**Changes already made after two expert reviews (before learner testing):**
+- A rule that pushed overuse → the past-moment rule plus a "when NOT" step.
+- A tap-only quiz → speaking with Meera as the main activity.
+- Browser speech recognition hid *had went* → word-for-word transcription, scored by our own checker.
+- The post-test copied a lesson sentence → zero overlap, parallel A/B forms.
+- One item per skill → three.
+- Colour-only cues → numbered marks.
+- A results page that looked like a dashboard → it now opens with their own before/after sentence.
+
+---
+
+## Video script (about 3.5 minutes; follows the brief's questions)
+
+1. **Scope (0:00–0:30).** "One piece of the past perfect: what was already done before a past moment. *When I reached the bus stop, the bus had already left.* That's enough to answer 'You're late, what happened?' in an interview. I left out negatives, questions, reported speech and conditionals; each is a new form or meaning."
+2. **Mistakes (0:30–1:00).** "In Hindi, *gaya tha* is plain past, so learners say *I had gone to Goa last year*. So the lesson links *had* to *chuka tha*, not *tha*, teaches when NOT to use *had*, and tests it. Watch *had went*: it's underlined, and the first hint asks them to look at the word after *had* before showing the answer."
+3. **Flow (1:00–1:40).** "Pre-test with no hints. Then their own pre-test sentence as the hook. A short animated story, meaning first. The rule, the Hindi bridge, the form, recall with the table hidden, when NOT to use it. Practice with less and less help, then speaking with Meera. Then a parallel post-test, and a check the next day."
+4. **Explanations, examples, question types (1:40–2:15).** "One rule, 'before a past moment', because it also explains when not to use *had*. Every example is from an interview day. Each question type has a job: meaning, form, when to use it, and speaking, which is the goal."
+5. **Screen elements and language (2:15–2:45).** Show the phone. "One button in the thumb zone, feedback that says why, 'Not sure' in tests, and your own words with the wrong word underlined. Explanations in Hinglish in Roman script, because that's how this learner writes. English for other mother tongues. Meera always speaks English."
+6. **Measuring (2:45–3:10).** "Parallel A and B tests, nothing shared with the lesson, scored by fixed rules. I know they can use it when the spoken answer is right, they hold back *had* where it's wrong, and it still holds the next day."
+7. **Research and testing (3:10–3:40).** "Before building: Swan, Indian English research, feedback and spacing studies, Duolingo and AI tutors. I tested with ___ . I saw ___ , so I changed ___ ."
