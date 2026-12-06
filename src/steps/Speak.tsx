@@ -85,7 +85,7 @@ export function Speak({ step, sec, act, fb, record, next, desktop }: StepProps<S
       const clip = await r.stop();
       if (step.test) putClip(`${sec}:${step.id}`, clip.blob);
       else putClip(`${sec}:${step.id}:${tries}`, clip.blob);
-      const heard = await transcribe(clip.wav64, { question, lang: get().lang });
+      const heard = await transcribe(clip.wav64, { question, lang: get().lang, focus: step.probes ? 'diag' : step.check ?? 'pp' });
       evaluate(heard.transcript, 'gemini', heard.corrected, heard.tip);
     } catch (e) {
       const k = e instanceof AiError ? e.kind : 'net';

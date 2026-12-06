@@ -20,7 +20,9 @@ export async function checkHealth() {
 
 export class AiError extends Error { constructor(public kind: 'busy' | 'off' | 'net' | 'empty') { super(kind); } }
 
-export async function transcribe(wav64: string, ctx: { question: string; lang: Lang }): Promise<Heard> {
+/** focus: what this answer is practising, so the suggestion and tip match it ('diag' = transcript only). */
+export type Focus = 'pp' | 'state' | 'since' | 'overuse' | 'diag';
+export async function transcribe(wav64: string, ctx: { question: string; lang: Lang; focus?: Focus }): Promise<Heard> {
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
   try {
     const r = await fetch('/api/transcribe', {

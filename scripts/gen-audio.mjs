@@ -4,7 +4,7 @@
 //
 //   PowerShell:  $env:GEMINI_API_KEY="..."; npm run audio
 //
-// - Meera's lines (ids starting with "mq"/"ma") use GEMINI_VOICE_MEERA; the rest use GEMINI_VOICE_NARRATOR.
+// - Meera's lines (ids starting with "m") use GEMINI_VOICE_MEERA; the rest use GEMINI_VOICE_NARRATOR.
 // - Retries with backoff on 429/5xx; the manifest is rewritten after EVERY file, so a failed run is resumable.
 // - If ffmpeg is installed, files are encoded to 32 kbps mono MP3 (~4 KB per second) instead of WAV (~48 KB per second).
 import { readFile, writeFile, mkdir, access, unlink } from 'node:fs/promises';
@@ -15,12 +15,16 @@ if (!key) { console.error('Set GEMINI_API_KEY first (see .env.example).'); proce
 const MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts'; // preview model: override if retired
 const NARRATOR = process.env.GEMINI_VOICE_NARRATOR || 'Puck';
 const MEERA = process.env.GEMINI_VOICE_MEERA || 'Kore';
+const STYLE_OK = /2\.5-.*preview-tts/.test(MODEL);
 const GAP_MS = +(process.env.TTS_DELAY_MS || 7000);
 
 const src = await readFile(new URL('../src/lib/content.ts', import.meta.url), 'utf8');
 const block = src.match(/export const LINES[^=]*=\s*\{([\s\S]*?)\n\};/)[1];
 const lines = Object.fromEntries([...block.matchAll(/^\s*(\w+):\s*(['"])(.*)\2,\s*$/gm)].map(m => [m[1], m[3].replace(/\\'/g, "'")]));
-const ids = Object.keys(lines);
+// The past perfect lesson's lines first (the assignment's module), then the product-preview lines (mock interview, Unit 2),
+// so a tight free-tier TTS quota is spent where learners are first.
+const preview = id => /dq|u2/.test(id);
+const ids = Object.keys(lines).sort((a, b) => Number(preview(a)) - Number(preview(b)));
 if (!ids.length) { console.error('Could not read LINES from src/lib/content.ts'); process.exit(1); }
 
 let ffmpeg = false;
@@ -47,7 +51,8 @@ async function tts(text, voice) {
   for (let attempt = 1; attempt <= 5; attempt++) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ contents: [{ parts: [{ text: `${style} ${text}` }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } }),
+      // Only the 2.5 preview TTS model treats the prefix as direction; newer TTS models READ IT ALOUD. Send plain text there.
+      body: JSON.stringify({ contents: [{ parts: [{ text: STYLE_OK ? `${style} ${text}` : text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } }),
     });
     if (r.ok) {
       const j = await r.json();
@@ -69,7 +74,10 @@ for (const id of ids) {
   if (await exists(out)) { done.push(id); continue; }
   const text = lines[id].replace(/\[\[|\]\]|\{\{|\}\}/g, '');
   try {
-    const pcm = await tts(text, /^m[qa]/.test(id) ? MEERA : NARRATOR);
+    const pcm = await tts(text, id.startsWith('m') ? MEERA : NARRATOR); // same rule as src/lib/audio.ts: ids starting with "m" are Meera
+    // Sanity check: a clip much longer than its text means the model spoke something else (e.g. read the instructions).
+    const secs = pcm.length / 2 / 24000, max = text.split(/\s+/).length * 0.6 + 2.5;
+    if (secs > max) throw new Error(`audio is ${secs.toFixed(1)}s, expected under ${max.toFixed(1)}s: probably spoke extra words; not saved`);
     const w = wav(pcm);
     if (ffmpeg) {
       const tmp = new URL(`${id}.tmp.wav`, dir); await writeFile(tmp, w);

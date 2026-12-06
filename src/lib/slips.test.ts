@@ -74,3 +74,12 @@ describe('micro-fix verdicts', () => {
     expect(verdictFor(undefined, 'When I reached, the bus had left.', null).code).toBe('ok');
   });
 });
+
+// Real Gemini transcripts from the end-to-end check (synthetic voice → /api/transcribe): the checker must flag each slip.
+describe('end-to-end transcripts', () => {
+  const later = ['reach', 'get', 'arrive', 'come', 'go', 'enter', 'join', 'leave'];
+  it('had went', () => expect(verdictFor(undefined, 'When I reached the cinema, the film had went already.', { first: ['start', 'begin'], later })).toMatchObject({ code: 'form', fix: 'gone' }));
+  it('am having', () => expect(detectState('I am having two years of experience in sales.')).toMatchObject({ fix: 'have' }));
+  it('since 2 years', () => expect(detectSince('I am working here since 2 years.')).toMatchObject({ fix: 'for' }));
+  it('had joined', () => expect(detectHadOveruse('I had joined Infosys in 2022.')).toMatchObject({ fix: 'joined' }));
+});

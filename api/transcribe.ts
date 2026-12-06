@@ -8,6 +8,16 @@ import { guard, json } from './_lib/guard';
 
 export const maxDuration = 30;
 
+// What the answer is practising. Only the transcript is ever scored (by the app's own checker); the suggestion
+// and tip must match the skill, or Gemini would "fix" an "I have…" answer by adding "had".
+const FOCUS = {
+  pp: { topic: 'the past perfect (had + 3rd form)', fix: 'uses had + 3rd form for the action that happened first, and simple past for the later one' },
+  state: { topic: 'state verbs: "I have / I know", not "I am having / I am knowing"', fix: 'uses "have/has/know" instead of "am/is/are having/knowing"' },
+  since: { topic: '"for" + a length of time, "since" + a starting point', fix: 'uses "for" with a length of time (for 2 years) and "since" only with a starting point (since 2022)' },
+  overuse: { topic: 'simple past for a single past event (no "had")', fix: 'uses simple past instead of "had + 3rd form" for a single past event' },
+  diag: { topic: 'a mock job interview answer', fix: '' },
+} as const;
+
 const LANG = {
   hi: 'friendly Hinglish in Roman script, like a WhatsApp message (e.g. "Badhiya! \'had already left\' bilkul sahi laga.")',
   en: 'simple, friendly English with A2-level words',
@@ -24,6 +34,7 @@ export async function POST(req: Request) {
   if (!audio || audio.length > 900_000) return json({ error: 'audio missing or too long' }, 400); // ~12 s of 8 kHz WAV, base64
   const lang: 'hi' | 'en' = body?.lang === 'en' ? 'en' : 'hi';
   const question = String(body?.question || '').slice(0, 300);
+  const focus: keyof typeof FOCUS = body?.focus in FOCUS ? body.focus : 'pp';
 
   const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const generationConfig: Record<string, unknown> = {
@@ -38,12 +49,13 @@ export async function POST(req: Request) {
   };
   if (/2\.5-flash/.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 }; // fast + cheap; only some models accept this
 
-  const instruction = `You are helping an adult Indian English learner (intermediate) practise the past perfect (had + 3rd form).
+  const f = FOCUS[focus];
+  const instruction = `You are helping an adult Indian English learner (intermediate) practise ${f.topic}.
 They were asked: "${question}".
-1. "transcript": write EXACTLY the English words they said, verbatim. Do NOT correct grammar, verb forms, tense or word order.
-   If they said "had went", write "had went". Leave out fillers (um, uh) and Hindi words. If nothing clear was said, return "".
-2. "corrected": their sentence with the smallest change that uses had + 3rd form for the action that happened first. Keep their words.
-3. "tip": at most 20 words in ${LANG[lang]}. Praise one specific thing they did well. Never comment on accent or pronunciation.`;
+1. "transcript": write EXACTLY the English words they said, verbatim. Do NOT correct grammar, verb forms, tense, prepositions or word order.
+   If they said "had went", "I am having" or "since 2 years", write exactly that. Leave out fillers (um, uh) and Hindi words. If nothing clear was said, return "".
+2. "corrected": ${f.fix ? `their sentence with the smallest change that ${f.fix}. Keep their words.` : 'return "".'}
+3. "tip": ${f.fix ? `at most 20 words in ${LANG[lang]}. Praise one specific thing they did well. Never comment on accent or pronunciation.` : 'return "".'}`;
 
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
