@@ -176,7 +176,7 @@ Spaced spoken checks on days 2, 3 and 7 **stay**. They are the measurement instr
 | Strategy item | Built | Where |
 |---|---|---|
 | Diagnostic-first entry | 5-question spoken mock interview with Meera. Onboarding and Home lead with it. | `DIAG` in content.ts, Home, Onboarding |
-| Slip detection (deterministic) | 3 slips: *had* overuse or misuse, *I am having*, *since 2 years*. 28 new unit tests (57 total). | `src/lib/slips.ts`, `slips.test.ts` |
+| Slip detection (deterministic) | 3 slips: *had* overuse or misuse, *I am having*, *since 2 years*. 28 new unit tests at launch; 112 in total now, including a regression test that every speaking item accepts its own model answer. | `src/lib/slips.ts`, `slips.test.ts` |
 | Report with evidence | The learner's own sentence with the slip underlined and the fix written in. Slips, clean structures and "not heard" are kept separate, so we never claim a slip we didn't hear. | `/report` |
 | Fix: unit template generalises (A5) | **Unit 2** ("I have", not "I am having") built from content only. It reuses the player, its own spoken checker, faded hints and the principle chips. Only new code: a generic `card` step. | `U2LEARN`…`U2DAY7`, `stateVerdict` |
 | Prove | A slip is *fixed* when the spoken final-check item is right, and *proven* when the spoken item 7 days later is right. Readiness = proven / teachable slips found. | `unitState()`, `readiness()` |
@@ -184,6 +184,12 @@ Spaced spoken checks on days 2, 3 and 7 **stay**. They are the measurement instr
 | Placement-officer pilot (A4) | Batch link (`?c=CODE`) → students take the diagnostic → each *chooses* to send a slip-only code on WhatsApp → the officer pastes the chat → batch readiness, slip distribution, per-student table, CSV. No server: a concierge MVP until one paid pilot. | `/tpo`, `reportCode()` |
 | Parked v3 features | Memory curve, habit tracker, badge, calendar and implementation-intention picker are hidden unless **Settings → Labs** is on. The friend challenge became the diagnostic share. | `s.labs` |
 | Instrumentation | `link_open`, `cohort_join`, `section_done: diag`, `diag_retake` (with previous profile), `unit_demand`, `report_send`, `tpo_import`, `diag_share` | `log()` |
+
+**Changed after simulated walkthroughs (Dec 2026):**
+- A batch link (`?c=`) or any interview page turns interview mode on, so the mock interview is the front door for placement students.
+- A correct "had left / had gone" was being reported as a slip (the false-slip bug); fixed and covered by tests.
+- Spaced checks open by calendar day and only celebrate when the learner actually recalled; otherwise each miss is shown with its fix.
+- A learner with a perfect quick check may skip straight to Meera.
 
 **Not built, and why:**
 - **A server-side batch dashboard:** waits for one paid pilot (A4).

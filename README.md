@@ -1,5 +1,7 @@
 # Chuka: a past perfect speaking lesson (+ where it goes next)
 
+**Live:** https://chuka-rosy.vercel.app · **Submission doc:** [docs/DESIGN.md](docs/DESIGN.md)
+
 **Default mode (the assignment):** one concept, the past perfect. Home shows the one-line learning outcome, then the path: pre-test (quick check) → lesson → speaking with Meera → post-test (final check) → spaced checks on day 2, 3 and 7.
 
 **Product preview** (Settings → tap the version line → tester tools) turns on the product vision. A 3-minute mock interview finds slips; the past perfect becomes Unit 1 of several; there's also a placement-officer view. It's kept separate so the assignment's module stays focused.
@@ -14,7 +16,7 @@ A responsive web app with two layouts from one codebase:
 - **Laptop (≥1024px):** SaaS layout. Sidebar navigation, lesson column, and a coach rail with the rule, timeline and keyboard shortcuts.
 - **Phone:** installable app (PWA). Home-screen icon, full-screen standalone mode, bottom tab bar, full-screen lessons with a thumb-zone action bar, works offline after first visit, Android back button works (hash routes).
 
-Preact + Vite + TypeScript. About 41 KB gzipped JS+CSS, system fonts, no images except inline SVG.
+Preact + Vite + TypeScript. About 82 KB gzipped (73 KB JS, 10 KB CSS), system fonts, no images except inline SVG and the pre-made lesson audio.
 
 ## Run locally
 ```powershell

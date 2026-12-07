@@ -1,6 +1,6 @@
 # Chuka: the learning design
 
-**Outcome:** after one 16-minute session, the learner can **say out loud** what had already happened before a past moment (*had + 3rd form*). They can also hold back where *had* is wrong, and both skills still work a week later.
+**Outcome:** after one session of about 18 minutes, the learner can **say out loud** what had already happened before a past moment (*had + 3rd form*). They can also hold back where *had* is wrong, and both skills still work the next day (a week later in the product preview).
 
 The design follows **Merrill's First Principles of Instruction** (2002). Within each phase, **Gagné's nine events** set the order of screens. Every lesson screen names the principle it applies, in the product itself:
 - **Phone:** a "Why this step?" chip above the screen opens a learner-friendly reason and its source.
@@ -18,14 +18,14 @@ The design is visible to the learner and to anyone reviewing the product, and it
 | **Activation** | Surface what they already know (and get wrong) before teaching | Quick check (pretest), Hindi bridge *chuka tha* | 3. Recall prior learning |
 | **Demonstration** | Show, then tell: an animated worked example before the rule | Story with the animated bus scene, rule and timeline, form table | 4. Present content · 5. Guide learning |
 | **Application** | Practice with support that steps down | Choose → build → fix → fill → speak, mastery loop | 6. Elicit performance · 7. Feedback |
-| **Integration** | Use it in real life and keep it | Meera interview, the "where will you use it?" plan, real-use tick, spaced checks on day 2, 3 and 7 | 8. Assess · 9. Retention and transfer |
+| **Integration** | Use it in real life and keep it | Meera interview, the "where will you use it?" plan, the next-day spoken check (day 3 and day 7 too in the product preview) | 8. Assess · 9. Retention and transfer |
 
 ## 2. Screen by screen: what each one does and why
 
 | # | Screen | Principle (as named in the app) | Why it's here | Source |
 |---|---|---|---|---|
 | Pre | Quick check (9 items + 2 spoken, no hints, "Not sure") | **Pretesting** | Attempting before instruction improves later learning, even when the attempt fails. It also gives a clean baseline. | Richland, Kornell & Kao 2009 |
-| L1 | Rahul's story, **animated scene**: the bus (marigold ①) drives off at 9:00, then Rahul (blue ②) arrives at 9:05 | **Meaning before form** + **dual coding** | The learner sees the meaning before the rule names it. Picture, timeline and sentence marks use the same colour and number, so one code carries one idea. | Schmidt 1990; Paivio 1986; Mayer 2009 |
+| L1 | Rahul's story, **animated scene**: the bus (blue ①) drives off at 9:00, then Rahul (violet ②) arrives at 9:05 | **Meaning before form** + **dual coding** | The learner sees the meaning before the rule names it. Picture, timeline and sentence marks use the same colour and number, so one code carries one idea. | Schmidt 1990; Paivio 1986; Mayer 2009 |
 | L2 | Rule + timeline + still frame of the scene | **Dual coding** | One rule, stated as "before *a past moment*" (not "the first of two actions", which led to overuse in v1). | Swan, *PEU* |
 | L3 | Hindi bridge: *chuka tha* = had + V3; *tha* ≠ had | **L1 bridge** | Builds on what they already know and defuses the specific Indian-English trap (*"I had gone to Goa last year"*). | Sailaja 2009 |
 | L4 | Form table (only verbs that cause errors) | **Worked example** | Low cognitive load for a novice: the complete pattern first. | Sweller 1988 |
@@ -52,7 +52,7 @@ The design is visible to the learner and to anyone reviewing the product, and it
   | has instead of had | `has` | "has/have connects to now" |
 
 - **Two tries, then the answer and the reason.** The first wrong try gets a hint without the answer (desirable difficulty). The second shows the answer, so nobody gets stuck. Only the first try counts in the learning log.
-- **Feedback on the exact word.** In speech, the wrong word gets a wavy underline and the fix appears inline (*went → gone*). The correct *had* chunk is highlighted marigold ①.
+- **Feedback on the exact word.** In speech, the wrong word gets a wavy underline and the fix appears inline (*went → gone*). A correctly placed *had* chunk is highlighted blue ①; a misplaced one is not, so the colour never contradicts the feedback.
 - **No feedback in checks.** Tests stay clean, so scores measure learning, not prompting.
 
 ## 4. The support ladder (scaffold fading)
@@ -71,8 +71,8 @@ SUPPORT  ██████████  Story: meaning shown, nothing to produc
 
 - **Measured skills:** meaning ×3, form ×3, discrimination ×3, spoken production ×2. Spoken answers are also scored with a 0–3 rubric.
 - **Fair comparison:** two parallel forms, counterbalanced A/B, with zero overlap with lesson sentences.
-- **Retention evidence:** spaced checks on day 2, 3 and 7, each with a spoken item.
-- **Scoring:** one deterministic checker (29 unit tests) is the only scorer. Gemini only transcribes.
+- **Retention evidence:** a next-day check with a spoken item (day 3 and day 7 too in the product preview).
+- **Scoring:** one deterministic checker (112 unit tests across the checker and slip detectors) is the only scorer. Gemini only transcribes.
 
 ## 6. What is visible to whom
 

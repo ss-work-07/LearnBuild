@@ -1,6 +1,6 @@
 # Chuka: teaching one piece of the past perfect
 
-**Live link:** _to be added after deploy_ · **Learner:** Indian adult, 18–35, intermediate, thinks in Hindi (or another Indian language), low-cost Android, short sessions, wants to *speak* English for work.
+**Live link:** https://chuka-rosy.vercel.app (works in any phone browser; installable) · **Learner:** Indian adult, 18–35, intermediate, thinks in Hindi (or another Indian language), low-cost Android, short sessions, wants to *speak* English for work.
 
 **Learning outcome (one line):** After this lesson, the learner can **say out loud** what had already happened before a past moment, using *had + 3rd form*, and uses *had* **only** there.
 > *"When I reached the bus stop, the bus had already left."*
@@ -36,9 +36,9 @@ The usual rule ("two past actions → the first gets *had*") was rejected. It te
 | # | Step | Why here |
 |---|---|---|
 | 0 | **One onboarding screen**: choose the explanation language; "grammar only, never accent"; recordings stay on the phone | Reach the content fast. The mic permission is asked on first use, where its purpose is obvious. |
-| 1 | **Pre-test**: 9 items + 2 spoken, no hints, a "Not sure" option, no score shown | A clean baseline. Trying first also primes learning (pretesting effect). Hiding the score avoids discouraging them. |
+| 1 | **Pre-test**: 9 items + 2 spoken, no hints, a "Not sure" option, no score shown | A clean baseline. Trying first also primes learning (pretesting effect). Hiding the score avoids discouraging them. A learner who gets everything right may skip straight to Meera. |
 | 2 | **Intro**: the learner's *own* pre-test sentence, plus the goal and "tomorrow, a 1-minute check" | Attention and relevance: *their* mistake, not a textbook's. Stating the goal and the check sets expectations. |
-| 3 | **Story** (animated): the marigold bus ① drives off at 9:00, then Rahul ② arrives at 9:05. "Where was the bus?" | Meaning before form. They notice what *had* does before anyone names it. |
+| 3 | **Story** (animated): the blue bus ① drives off at 9:00, then Rahul in violet ② arrives at 9:05. "Where was the bus?" | Meaning before form. They notice what *had* does before anyone names it. |
 | 4 | **Rule + timeline** | One rule, shown as a picture and as words. |
 | 5 | **Hindi bridge**: *chuka tha* = had + 3rd form; *tha* ≠ had | Links to what they know and defuses the main trap (§3). |
 | 6 | **Form table**, then **choose the form with the table hidden** | Show the pattern, then make them recall it, not copy it. |
@@ -50,7 +50,7 @@ The usual rule ("two past actions → the first gets *had*") was rejected. It te
 | 12 | **Speak with Meera**: 3 interview questions, out loud | The real task. Speaking is the outcome, so it's the main activity. |
 | 13 | **Recap**: 3 lines | One clear picture before testing. |
 | 14 | **Post-test**: the other parallel form, no overlap with the lesson | Measures learning, not memory of lesson sentences. |
-| 15 | **Next-day check**: 4 items, including 1 spoken | Separates learning from short-term performance. |
+| 15 | **Next-day check**: 4 items, including 1 spoken; it opens the next calendar day | Separates learning from short-term performance. If it slipped, the learner sees each miss with its fix, not a "well done". |
 
 ## 3. Mistakes this learner will make, and what the lesson does
 
@@ -68,7 +68,7 @@ The usual rule ("two past actions → the first gets *had*") was rejected. It te
 ## 4. Explanations and examples
 
 - **"Before a past moment", not "the first of two actions":** this one rule also explains when *not* to use *had*.
-- **Picture + words + the same marks everywhere:** marigold ① is the action already done, a blue ring ② is the past moment. The animated bus, the timeline and the sentence highlights all use the same marks, so they read as one idea. The number is always there too, for colour-blind users and bright sunlight.
+- **Picture + words + the same marks everywhere:** a filled blue ① is the action already done, a violet ring ② is the past moment. The animated bus, the timeline and the sentence highlights all use the same marks, so they read as one idea. The number is always there too, for colour-blind users and bright sunlight.
 - **One story, the learner's situation:** Rahul is late for an interview (bus gone, interview started, other candidates already there, HR already read his CV). Every example is something an 18–35 job-seeker lives through, and Meera's questions are real interview questions.
 - **Test sentences come from different everyday Indian scenes** (ATM cash run out, wedding hall, exam bell, bakery's last cake). They never reuse lesson sentences, so a score can't come from memory.
 - **Verbs:** regular verbs to show the pattern; the error-prone irregulars (*go/gone, eat/eaten, see/seen, come/come*) for the practice that matters.
@@ -82,7 +82,7 @@ The usual rule ("two past actions → the first gets *had*") was rejected. It te
 | Which answer is correct? (one action, or a sequence) | Discrimination: catches people who add *had* everywhere. |
 | Choose the form (the wrong options are real errors) | Recognition, with feedback specific to each error. |
 | Fill the gap with the given verb | Recall of the form. |
-| Tap tiles to build the sentence (lowercase, 2 extra words) | Builds the clause without typing on a phone. The casing doesn't give away the order. |
+| Tap tiles to build the sentence (2 extra words) | Builds the clause without typing on a phone. Names keep their capitals, but the first word is lowercase, so casing doesn't give away the order. |
 | Find and fix the wrong word | Noticing the error in someone else's sentence first. |
 | Explain why (the wrong options are the misconceptions) | Self-explanation: surfaces and corrects wrong ideas. |
 | **Speak to Meera, or tell your friend** | **Producing it in speech: the outcome itself.** |
@@ -96,13 +96,26 @@ The usual rule ("two past actions → the first gets *had*") was rejected. It te
 | **Disabled buttons say why** ("Choose an option first") | No dead ends without explanation. |
 | **Feedback card above the button** that says *why*, in the chosen language; "Almost! Try once more" first | Specific, task-focused feedback. Never "Wrong!" or about the person. |
 | **"Not sure"** in tests | A guess hides the baseline; "Not sure" is honest data and lowers pressure. |
-| **No hints in tests**; a "Test" pill | Scores stay honest, and learners know why help is gone. |
+| **No hints in checks**; a small "No hints" label (not on the no-marks quick check) | Scores stay honest, and learners know why help is gone, without exam pressure at the start. |
 | **Listen button on every English sentence** | Listening support. Audio and text always together, since text helps second-language learners. |
 | **"Rule" bottom sheet** in lessons (laptop: a side panel) | Help on demand without cluttering the screen. |
 | **Mic states**: ready → listening (ring with voice level, 12 s timer) → "Meera is listening…" → your words as a chat bubble | Every state is visible. The timer gives interview pace without stress. |
 | **Your words, with the wrong word underlined** | They see exactly what *they* said. Browser speech recognition would have silently turned *had went* into *had gone*. |
 | **"Did we hear you wrong? Say it again"** | Speech recognition makes mistakes; the learner is never blamed for one. |
-| **Calm look**: warm paper background, dark ink, a serif display font that needs no download, one accent | Readable and calm on a cheap phone; colour reserved for grammar. |
+| **Flat white-and-grey look**: no shadows or gradients, one system font (no download), hairline borders | Calm and fast on a cheap phone. Because almost nothing is coloured, every colour that appears reads as a signal. |
+| **Colour with one job each** (below) | The learner learns the code once and can trust it everywhere. |
+
+**Colour roles.** About 90% of every screen is white, grey and dark-grey ink (buttons, progress, the current step).
+
+| Colour | Means only | Why |
+|---|---|---|
+| Green | correct, proven | Safety and "go": reinforcement without hype. |
+| Amber, with an icon and words | "not yet": a wrong answer, a slip | Asks for attention without the threat response red triggers. This learner is anxious about speaking (Horwitz 1986), and feedback that feels aimed at the self lowers performance (Kluger & DeNisi 1996). |
+| Red | deleting progress | Never a learner's mistake. |
+| Blue, filled ① | the earlier, finished action (*had* + 3rd form) | Filled = done. |
+| Violet ring ② | the past moment | Hue, shape and number all differ from ①, so the pair works for colour-blind users and in sunlight. |
+
+Grammar colours appear only inside sentences, timelines and the bus picture; feedback colours only on answers. They never swap roles, so a wrong *had* is never highlighted in the "earlier action" blue.
 
 ## 7. Language: mother tongue, English, script
 
@@ -121,6 +134,7 @@ The usual rule ("two past actions → the first gets *had*") was rejected. It te
 
 - **Fair comparison:** two parallel forms, A and B. Half of learners get A first, half get B. No test sentence, scene or model answer appears in the lesson. Spoken test items show times only, never the ① ② timeline, which would give the answer away.
 - **Fixed scoring:** a rule-based checker with unit tests is the only scorer. Gemini only writes down what was said, word for word. Spoken answers also get a 0–3 rubric: *had* on the earlier action, correct 3rd form, past moment in simple past.
+- **Guarding the spoken score:** a scored answer must be about its own situation (a correct sentence about a different scene gets no credit), and the transcriber is never shown the scene. In testing, a clip with no speech came back as the ideal answer when the scene was in the prompt; now it comes back empty. Every speaking item is tested to accept its own model answer and several correct paraphrases.
 - **How we know they can *use* it, not just finished:**
   - the spoken answer to a new situation is correct;
   - **and** the when-to-use items are correct (they hold back *had* where it's wrong);
@@ -149,6 +163,35 @@ The usual rule ("two past actions → the first gets *had*") was rejected. It te
   - AI conversation tutors: speaking as the main activity, but most use speech recognition that hides grammar errors.
   - WhatsApp-style Hinglish.
 - **Research summary:** `appendix/research-report.md` covers retention, habits, comfortable UI, and ADDIE/Bloom/Gagné applied to this app.
+
+## 9a. The instructional-design frame (how the research shaped the build)
+
+Designed **backwards** (Wiggins & McTighe): the spoken outcome first, then the checks that prove it, then the activities. Each framework is used for the job it does well; the full screen-by-screen mapping is in `appendix/LEARNING-DESIGN.md`.
+
+| Framework | What it decided in this app |
+|---|---|
+| **Merrill's first principles** | The arc: a real problem ("You're late. What happened?") → activate what they know (quick check, *chuka tha*) → demonstrate (animated bus, rule) → apply with less and less help → integrate (Meera, next-day check). |
+| **Gagné's nine events** | The order of screens: their own sentence (attention) → the goal and how it's checked → content → guidance → practice → feedback → final check → retention. Every step is tagged with its event in the logs. |
+| **Bloom (revised)** | The target level is **Apply**, in speech, under interview pace. Remember/Understand items build up to it, but only spoken production counts as the outcome. |
+| **Cognitive load** (Sweller; Mayer) | One idea per screen; a worked example before practice; picture + words with the same ① ② code; only error-prone verbs in the table. |
+| **Feedback** (Lyster & Saito; Shute) | Prompts first (a hint, not the answer), then the fix, then a model; every wrong option has its own *why*; no feedback inside checks. |
+| **Retrieval, spacing, mastery** | The table is hidden for recall; a missed skill returns as one fresh item; a spaced spoken check the next day. |
+| **Affective design** (Horwitz) | Grammar only, never accent; typing allowed; amber "not yet", never red; retries without penalty. |
+
+The design is visible in the product, not only in this document: on a phone, a "Why this step?" chip names each screen's principle and source; on a laptop, the coach rail shows it.
+
+## 9b. Product judgement: constraints → decisions
+
+| Constraint | Decision |
+|---|---|
+| Low-cost Android on mobile data | No web fonts or images; ~82 KB gzipped; installable and works offline after the first visit; lesson audio pre-generated once with Gemini TTS (instant playback, zero cost per learner); recordings downsampled and trimmed before upload. |
+| Gemini free tier | AI only transcribes. A deterministic checker is the single scorer, so results don't drift with the model. Per-IP rate limit and a daily cap protect the quota; if AI is off, every speaking step falls back to typing and the lesson still completes. |
+| Speaking is the goal, but browser speech recognition "corrects" grammar (*had went* → *had gone*) | Verbatim transcription by Gemini; the learner sees their own words with the wrong word underlined. |
+| Anxious learners on shared phones | Typing is always one tap away and remembered; recordings stay on the phone; "Not sure" in tests. |
+| One short session | Scope cut to one meaning, one form, two frames (§1); about 18 minutes plus 1 minute the next day. |
+| Proving learning, not completion | Parallel A/B tests, a spoken rubric, the next-day check, and every step logged (session export for testers). |
+
+**Scope discipline.** The assignment's single past-perfect module is what opens by default. Where this could go next (a 3-minute mock interview that finds a learner's slips, a second unit, a placement-officer view) is built as a hidden *product preview* (Settings → tester tools), so it shows the thinking without diluting the module. The strategy, riskiest assumptions and kill criteria are in `appendix/PRODUCT-STRATEGY.md`.
 
 ## 10. Testing with a real learner, and what changed
 
