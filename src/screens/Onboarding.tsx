@@ -46,7 +46,7 @@ export function Onboarding({ desktop }: { desktop: boolean }) {
           <ul class="ticks">
             <li>{s.preview ? L({ hi: 'Pehle 3-minute mock interview. Sign-up nahi.', en: 'First, a 3-minute mock interview. No sign-up.' }) : L({ hi: 'Ek short lesson: past perfect. Pehle 4-minute quick check, koi marks nahi.', en: 'One short lesson: the past perfect. First a 4-minute quick check, no marks.' })}</li>
             <li>{L({ hi: 'Sirf grammar sunte hain, accent kabhi nahi.', en: 'We only listen for grammar, never your accent.' })}</li>
-            <li><ShieldCheck size={16} /> {L({ hi: 'Recordings aapke phone pe rehti hain. Sirf transcription ke liye Gemini ko jaati hain, hamare server pe save nahi.', en: 'Your recordings are kept on your phone. A copy goes to Gemini only to be transcribed, and we never store it.' })}</li>
+            <li><ShieldCheck size={16} /> {L({ hi: 'Aapki recordings aapke phone pe hi rehti hain. Aapki baat ko text mein badalne ke liye sirf ek copy use hoti hai, hum use save nahi karte.', en: 'Your recordings stay on your phone. A copy is used only to turn your speech into text, and we never keep it.' })}</li>
           </ul>
           <Btn class="wide" onClick={() => { log('lang_confirm', { lang: s.lang, suggested, changed: s.lang !== suggested }); finish(null); }}>{s.preview ? L({ hi: 'Mock interview shuru karo', en: 'Start the mock interview' }) : L({ hi: 'Shuru karo', en: 'Start' })}<ChevronRight size={18} /></Btn>
         </div>}

@@ -223,17 +223,9 @@ Before testing with real learners, I ran two rounds of **simulated** think-aloud
 | Hinglish mixed *aap* with *-oge/ho*; some lines read machine-translated. | One register (*aap … -enge/hain*); lines rewritten. |
 | (Product preview) The mock-interview report told a student her *had* was correct when one answer had *"after that I had made…"*, and the placement dashboard showed her "100% ready" with a slip still open. | Plain sequences ("after that", "then") now count as overuse, and two more interview questions listen for it; readiness counts every slip heard, including ones without a unit yet. A report must never tell an officer something false. |
 
-### 10b. Real learner session
+### 10b. Real learner session: not yet done
 
-_To fill after testing (TESTING.md has the script):_
-- **Who:** age, mother tongue, phone, English level (not fluent).
-- **What I saw:**
-  - pre → post → next-day scores;
-  - the spoken answers verbatim;
-  - where they hesitated;
-  - what they misread;
-  - real total time.
-- **What I changed, and why:**
+I have not yet tested with a real learner at this level, so nothing above is evidence that real learners learn. The next step is a session run exactly as in TESTING.md (think-aloud, no help, the next-day check, and the no-app interview: "Tell me about a time you were late"). It would look first at what the simulations flagged as the weakest point: whether the learner holds back *had* when telling events in order ("…and then…"), and whether they produce irregular 3rd forms (*gone*, *paid*) without a prompt. Before quoting any spoken score, I would also check Gemini's transcripts against a human transcript (TESTING.md §B).
 
 **Changes already made after two expert reviews (before learner testing):**
 - A rule that pushed overuse → the past-moment rule plus a "when NOT" step.
@@ -256,4 +248,4 @@ _To fill after testing (TESTING.md has the script):_
 6. **Screen elements (2:20–2:45).** *Show amber feedback, then green.* "One button in the thumb zone, and when it's disabled it says why. Feedback says why; the first miss gets a hint, not the answer. The screens are white and grey so colour means something: green is correct, amber is 'not yet', not red, because this learner is anxious about speaking. Typing is one tap away, for shared phones."
 7. **Language (2:45–3:00).** *Switch Hinglish ↔ English.* "Explanations in Hinglish, in Roman script, because that's how this learner writes on WhatsApp. Speakers of other Indian languages get simple English, since a Hindi bridge won't help them. Every English sentence, Meera and the tests stay in English."
 8. **Measuring (3:00–3:25).** *Show Results with the before/after sentences.* "Parallel A and B tests, counterbalanced, nothing reused from the lesson. Gemini only writes down what was said; a fixed checker scores it. I'll know they can use it when their spoken answer to a new situation is right, they hold back *had* where it's wrong, and it still holds the next day."
-9. **Research and testing (3:25–3:55).** "Before building: Swan, research on Indian English, feedback and spacing studies, and AI tutors whose speech recognition hides exactly these mistakes. I ran five simulated learner personas through the app twice. They found that a correct '*the bus had already left*' was marked wrong, and that my own success message was pushing learners towards overuse, so I fixed both. Then I tested with **[name, age, mother tongue]**: I saw **[what happened]**, so I changed **[what you changed]**."
+9. **Research and testing (3:25–3:55).** "Before building: Swan, research on Indian English, feedback and spacing studies, and AI tutors whose speech recognition hides exactly these mistakes. I ran five simulated learner personas through the app twice. They found that a correct '*the bus had already left*' was marked wrong, and that my own success message was pushing learners towards overuse, so I fixed both. I haven't tested with a real learner yet; my first session would check the weakest point the simulations showed: holding back *had* when telling events in order."

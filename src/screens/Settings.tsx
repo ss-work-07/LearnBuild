@@ -28,7 +28,7 @@ export function Settings({ desktop }: { desktop: boolean }) {
 
       <section class="card set-row"><div><b>{t({ hi: 'Samjhane ki bhasha', en: 'Explanation language' })}</b><p class="muted">{t({ hi: 'English sentences hamesha English mein rahenge.', en: 'English example sentences always stay in English.' })}</p></div><LangSwitch /></section>
 
-      <section class="card set-row"><div><b><Gauge size={16} /> {t({ hi: 'Awaaz ki speed', en: 'Voice speed' })}</b><p class="muted">{voiceSource() === 'gemini' ? 'Gemini voice' : t({ hi: 'Phone ki awaaz (Gemini audio abhi nahi bani)', en: "Phone's voice (Gemini audio not generated yet)" })}</p></div>
+      <section class="card set-row"><div><b><Gauge size={16} /> {t({ hi: 'Awaaz ki speed', en: 'Voice speed' })}</b><p class="muted">{voiceSource() === 'gemini' ? t({ hi: 'Recorded awaaz', en: 'Recorded voice' }) : t({ hi: 'Phone ki awaaz (Gemini audio abhi nahi bani)', en: "Phone's voice (Gemini audio not generated yet)" })}</p></div>
         <div class="seg">{[[false, 'Normal'], [true, t({ hi: 'Dheere', en: 'Slow' })]].map(([v, l]: any) => <button class={slow === v ? 'on' : ''} onClick={() => { setSlow(v); setRate(v ? 0.8 : 1); }}>{l}</button>)}</div></section>
 
       <section class="card set-row"><div><b><Mic size={16} /> {t({ hi: 'Bolkar practice', en: 'Speaking practice' })}</b>
