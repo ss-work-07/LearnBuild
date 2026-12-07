@@ -47,7 +47,7 @@ export function Onboarding({ desktop }: { desktop: boolean }) {
             <li>{L({ hi: 'Sirf grammar sunte hain, accent kabhi nahi.', en: 'We only listen for grammar, never your accent.' })}</li>
             <li><ShieldCheck size={16} /> {L({ hi: 'Recordings aapke phone pe rehti hain. Sirf transcription ke liye Gemini ko jaati hain, hamare server pe save nahi.', en: 'Your recordings are kept on your phone. A copy goes to Gemini only to be transcribed, and we never store it.' })}</li>
           </ul>
-          <Btn class="wide" onClick={() => { log('lang_confirm', { lang: s.lang, suggested, changed: s.lang !== suggested }); finish(null); }}><Mic size={18} />{s.preview ? L({ hi: 'Mock interview shuru karo', en: 'Start the mock interview' }) : L({ hi: 'Shuru karo', en: 'Start' })}<ChevronRight size={18} /></Btn>
+          <Btn class="wide" onClick={() => { log('lang_confirm', { lang: s.lang, suggested, changed: s.lang !== suggested }); finish(null); }}>{s.preview ? L({ hi: 'Mock interview shuru karo', en: 'Start the mock interview' }) : L({ hi: 'Shuru karo', en: 'Start' })}<ChevronRight size={18} /></Btn>
         </div>}
 
       </div>

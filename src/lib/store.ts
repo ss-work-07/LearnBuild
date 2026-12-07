@@ -9,7 +9,8 @@ export interface State {
   onboarded: boolean;
   lang: Lang;
   mic: 'yes' | 'no' | null;
-  inputPref?: 'type' | 'mic';           // last choice between speaking and typing, kept across steps
+  inputPref?: 'type' | 'mic';
+  learnSkipped?: boolean;               // aced the quick check and went straight to Meera           // last choice between speaking and typing, kept across steps
   form: 'A' | 'B';                     // which form is the pre-test (counterbalanced)
   pos: Partial<Record<Section, number>>;
   done: Partial<Record<Section, number>>; // finished-at timestamps
@@ -91,6 +92,8 @@ export function steps(sec: Section): Step[] {
 export function missedSkills(): ('M' | 'F' | 'D')[] {
   const miss = new Set<'M' | 'F' | 'D'>();
   Object.entries(S.learn).forEach(([k, v]) => { const m = k.match(/^learn:(\w+)/); const sk = m && LEARN_SKILL[m[1]]; if (sk && !v.first) miss.add(sk); });
+  // Overuse is this learner's main error: a missed "when to use had" item in the quick check also earns the extra item.
+  if (['D1', 'D2', 'D3'].some(id => S.ans[`pre:${id}`] && !S.ans[`pre:${id}`].ok)) miss.add('D');
   return (['M', 'F', 'D'] as const).filter(k => miss.has(k));
 }
 export const ORDER: Section[] = ['pre', 'learn', 'speak', 'post', 'day2', 'day3', 'day7'];

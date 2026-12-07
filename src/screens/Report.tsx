@@ -20,6 +20,7 @@ export function Said({ ev }: { ev: Evidence }) {
       })}”</p>
       {!h && ev.verdict && ev.verdict.code !== 'ok' && ev.verdict.code !== 'nolater' && <>
         <p class="said-why">{t(MSG[ev.verdict.code].t)}</p>
+        <p class="said-fix">{t(MSG[ev.verdict.code].m).replace('{v}', ev.verdict.v || '').replace('{fix}', ev.verdict.fix || '')}</p>
         {FIX_MODEL[ev.q] && <p class="said-fix">{t({ hi: 'Aise bolo:', en: 'Say it like this:' })} <b>{FIX_MODEL[ev.q]}</b></p>}
       </>}
     </div>

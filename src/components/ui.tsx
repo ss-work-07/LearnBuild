@@ -35,9 +35,10 @@ export function Line({ id, marks = true, big }: { id: string; marks?: boolean; b
 }
 
 /** Two past stops and Now. Stop 1 = earlier action, stop 2 = the past moment we talk about. */
-export function Timeline({ a, b, ta, tb, compact, anim }: { a: string; b: string; ta?: string; tb?: string; compact?: boolean; anim?: boolean }) {
+/** plain: the steps are only in time order (no "had" in the sentence), so neutral numbers, never the ① ② grammar marks. */
+export function Timeline({ a, b, ta, tb, compact, anim, plain }: { a: string; b: string; ta?: string; tb?: string; compact?: boolean; anim?: boolean; plain?: boolean }) {
   return (
-    <div class={`tl ${compact ? 'compact' : ''} ${anim ? 'anim' : ''}`} role="img" aria-label={`First: ${a}. Then: ${b}. Then now.`}>
+    <div class={`tl ${compact ? 'compact' : ''} ${anim ? 'anim' : ''} ${plain ? 'plain' : ''}`} role="img" aria-label={`First: ${a}. Then: ${b}. Then now.`}>
       <div class="tl-track" />
       <div class="stop s1"><b>1</b><span>{a}</span>{ta && <small>{ta}</small>}</div>
       <div class="stop s2"><b>2</b><span>{b}</span>{tb && <small>{tb}</small>}</div>

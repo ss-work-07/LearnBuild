@@ -53,6 +53,9 @@ describe('checkBlank', () => {
   it('names the 3rd form of an irregular verb given a regular ending ("had payed")', () => {
     expect(checkBlank('had payed', ['had paid'])).toMatchObject({ code: 'form', fix: 'paid' });
   });
+  it('treats a spelling slip in the right form as a form issue, not a missing "had" ("had answerd")', () => {
+    expect(checkBlank('had answerd', ['had answered'], 'answer')).toMatchObject({ code: 'form', fix: 'answered' });
+  });
   it('names the 3rd form of the given verb ("had answer")', () => {
     expect(checkBlank('had answer', ['had answered'], 'answer')).toMatchObject({ code: 'form', fix: 'answered' });
   });

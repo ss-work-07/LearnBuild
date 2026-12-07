@@ -85,7 +85,7 @@ export type Step =
       check?: CheckKind;    // which checker scores it (default: past perfect with cfg)
       probes?: Probe[] }    // diagnostic only: which slips this answer can reveal
   | { kind: 'conf'; id: string };
-export interface Row { say?: string; text?: string; opts: string[]; ans: number; hint: L; tl?: [string, string] }
+export interface Row { say?: string; text?: string; opts: string[]; ans: number; hint: L; tl?: [string, string]; tlPlain?: boolean /* order only: neutral numbers, not the ① ② grammar marks */ }
 export interface Stop { label: string; time?: string }
 
 const FIRST: L = { hi: 'Kaunsa kaam pehle hua?', en: 'Which happened first?' };
@@ -97,7 +97,7 @@ const later = ['reach', 'get', 'arrive', 'come', 'go', 'enter', 'join', 'leave']
 
 /* ---------- LESSON (scenes: Rahul's interview day; nothing here appears in any test) ---------- */
 export const LEARN: Step[] = [
-  { kind: 'intro', id: 'I1', unit: 1, objective: { hi: 'Is lesson ke baad: aap bolkar bata paoge ki kisi past moment se pehle kya ho chuka tha, aur "had" sirf wahin lagaoge. Kal naye sawaalon se ek 1-minute check.', en: 'By the end you can say, out loud, what had already happened before a past moment, and use "had" only there. Tomorrow, a 1-minute check with new questions.' } },
+  { kind: 'intro', id: 'I1', unit: 1, objective: { hi: 'Is lesson ke baad: aap bolkar bata paayenge ki kisi past moment se pehle kya ho chuka tha, aur "had" sirf wahin lagaayenge. Kal naye sawaalon se ek 1-minute check.', en: 'By the end you can say, out loud, what had already happened before a past moment, and use "had" only there. Tomorrow, a 1-minute check with new questions.' } },
   { kind: 'story', id: 'L1', scene: 'bus', lines: ['n1', 'n3', 'n4'],
     ask: { hi: 'Jab Rahul bus stop pahuncha, bus kahan thi?', en: 'When Rahul reached the bus stop, where was the bus?' },
     opts: [{ hi: 'Wahin khadi thi', en: 'Still at the stop' }, { hi: 'Pehle hi ja chuki thi', en: 'Already gone' }], ans: 1,
@@ -117,7 +117,7 @@ export const LEARN: Step[] = [
   { kind: 'rows', id: 'L6', title: { hi: 'Ek chhota word, alag matlab', en: 'One small word, a different meaning' },
     intro: { hi: 'Dono sentence suno. Har ek ka matlab chuno.', en: 'Listen to both. Choose what each one means.' },
     rows: [
-      { say: 'c1', opts: ['He saw the bus leave', 'The bus was already gone'], ans: 0, tl: ['Rahul reached', 'bus left'],
+      { say: 'c1', opts: ['He saw the bus leave', 'The bus was already gone'], ans: 0, tl: ['Rahul reached', 'bus left'], tlPlain: true,
         hint: { hi: 'Yahan "had" nahi hai. Matlab: Rahul pahuncha, PHIR bus chali.', en: 'No "had" here. So: Rahul arrived, THEN the bus left.' } },
       { say: 'c2', opts: ['He saw the bus leave', 'The bus was already gone'], ans: 1, tl: ['bus left', 'Rahul reached'],
         hint: { hi: '"had left" = bus pehle hi ja chuki thi.', en: '"had left" = the bus left before he arrived.' } },
@@ -127,7 +127,7 @@ export const LEARN: Step[] = [
     { t: 'It was finished before Rahul reached', why: { hi: 'Bilkul. Past moment = Rahul pahuncha ②. Bus usse pehle ja chuki thi ①.', en: 'Exactly. Past moment = Rahul reached ②. The bus left before that ①.' } },
     { t: 'It comes second in the sentence', why: { hi: 'Sentence ka order nahi, time ka order dekho. "had" = pehle wala kaam.', en: 'Not the word order, the time order. "had" = the earlier action.' } } ] },
   { kind: 'rows', id: 'L7', title: { hi: 'Kab "had" NAHI lagana', en: 'When NOT to use "had"' },
-    intro: { hi: '"had" tabhi lagta hai jab aap kisi past moment ki baat kar rahe ho, aur kaam usse pehle ho chuka tha.', en: 'Use "had" only when you are talking about a past moment, and the action was finished before it.' },
+    intro: { hi: '"had" tabhi lagta hai jab aap kisi past moment ki baat kar rahe hain, aur kaam usse pehle ho chuka tha.', en: 'Use "had" only when you are talking about a past moment, and the action was finished before it.' },
     rows: [
       { text: 'I had gone to Goa last year.', opts: ['Correct', 'Wrong'], ans: 1,
         hint: { hi: 'Koi doosra past moment nahi hai. Bas: "I went to Goa last year."', en: 'There is no other past moment. Just: "I went to Goa last year."' } },
@@ -141,8 +141,8 @@ export const LEARN: Step[] = [
     { t: 'has already arrived', why: { hi: '"has" abhi (present) ke liye hai. Yeh kahani past ki hai, toh "had".', en: '"has" connects to now. This story is in the past, so "had".' } },
     { t: 'had already arrive', why: { hi: '"had" ke baad 3rd form: arrive, arrived, arrived.', en: 'After "had", use the 3rd form: arrive, arrived, arrived.' } },
     { t: 'already arrive', why: { hi: 'Kaam pehle ho chuka tha, toh "had" + 3rd form chahiye.', en: 'It was done before, so you need "had" + 3rd form.' } } ] },
-  { kind: 'build', id: 'P2', say: 'p2', tiles: ['the HR manager', 'When', 'had', 'read', 'Rahul', 'has', 'sat down', 'already', 'his CV'],
-    target: 'When Rahul sat down the HR manager had already read his CV', alt: ['When Rahul sat down the HR manager had read his CV'] },
+  { kind: 'build', id: 'P2', say: 'p2', tiles: ['the HR manager', 'when', 'had', 'read', 'Rahul', 'has', 'sat down', 'already', 'his CV'],
+    target: 'when Rahul sat down the HR manager had already read his CV', alt: ['when Rahul sat down the HR manager had read his CV'] },
   { kind: 'fix', id: 'P3', say: 'p3', words: "When Meera called Rahul's name, he had went to the washroom.".split(' '), wrong: 7, fix: ['go', 'gone', 'goes'], fixAns: 1 },
   { kind: 'blank', id: 'P4', say: 'p4', stem: 'By the time the interview ended, Rahul ________ all the questions.', verb: 'answer',
     accept: ['had answered', 'had already answered'], hint: { hi: '"By the time" bhi ek past moment hai. answer ka 3rd form: answered.', en: '"By the time" also marks a past moment. had + 3rd form of answer.' } },
@@ -159,6 +159,7 @@ export const REPAIR: Record<'M' | 'F' | 'D', Step> = {
     hint: { hi: 'eat, ate, eaten. "had" ke baad 3rd form.', en: 'eat, ate, eaten. After "had", the 3rd form.' } },
   D: { kind: 'rows', id: 'RD', title: { hi: 'Ek baar aur: "had" chahiye ya nahi?', en: 'One more time: "had" or not?' }, rows: [
     { text: 'I had bought a new phone last week.', opts: ['Correct', 'Wrong'], ans: 1, hint: { hi: 'Sirf ek past kaam. "I bought a new phone last week."', en: 'Only one past action. "I bought a new phone last week."' } },
+    { text: 'I locked the door and then took an auto to the station.', opts: ['Correct', 'Wrong'], ans: 0, hint: { hi: 'Kaam ek ke baad ek bataye hain ("and then"), toh order pehle se clear hai. "had" nahi chahiye.', en: 'The actions are told in order ("and then"), so the order is already clear. No "had" needed.' } },
     { text: 'When Rahul got home, his mother had already cooked dinner.', opts: ['Correct', 'Wrong'], ans: 0, hint: { hi: 'Past moment: Rahul ghar pahuncha. Khana usse pehle ban chuka tha.', en: 'Past moment: Rahul got home. Dinner was cooked before that.' } }] },
 };
 
@@ -192,7 +193,7 @@ const formA: Step[] = [
     opts: [{ t: 'cleaned' }, { t: 'had cleaned' }, { t: 'Both are correct.' }] },
   { kind: 'choice', id: 'M3', test: true, skill: 'M', stem: 'When we got to the wedding hall, the bride had already arrived.', ask: { hi: 'Kya humne dulhan ko aate hue dekha?', en: 'Did we see the bride arrive?' }, ans: 0,
     opts: [{ t: 'No, she was already there.' }, { t: 'Yes, she came after us.' }, { t: 'We can\'t say.' }] },
-  { kind: 'blank', id: 'F3', test: true, skill: 'F', stem: 'When we reached the hotel, my father ________ the room.', verb: 'book', accept: ['had booked', 'had already booked'] },
+  { kind: 'blank', id: 'F3', test: true, skill: 'F', stem: "When we reached the hotel, we didn't wait at all: my father ________ the room.", verb: 'book', accept: ['had booked', 'had already booked'] },
   { kind: 'choice', id: 'D3', test: true, skill: 'D', stem: 'When Asha reached the exam hall, the bell ________. She was late.', ask: PICK, ans: 1,
     opts: [{ t: 'rang' }, { t: 'had already rung' }, { t: 'Both are correct.' }] },
   { kind: 'speak', id: 'P1', test: true, skill: 'P', mode: 'test', prompt: { hi: 'Aap cinema 6:15 pe pahunche. Film 6:00 baje shuru ho gayi thi. Dost ko batao.', en: 'You reached the cinema at 6:15. The film began at 6:00. Tell your friend.' },
@@ -215,7 +216,7 @@ const formB: Step[] = [
     opts: [{ t: 'called' }, { t: 'had called' }, { t: 'Both are correct.' }] },
   { kind: 'choice', id: 'M3', test: true, skill: 'M', stem: 'When Vikram moved to Pune, his brother had already found a flat there.', ask: { hi: 'Kya Vikram ko flat dhoondhna pada?', en: 'Did Vikram have to look for a flat?' }, ans: 0,
     opts: [{ t: 'No, a flat was already found.' }, { t: 'Yes, they searched together.' }, { t: 'We can\'t say.' }] },
-  { kind: 'blank', id: 'F3', test: true, skill: 'F', stem: 'When I got to the shop, they ________ the prices.', verb: 'change', accept: ['had changed', 'had already changed'] },
+  { kind: 'blank', id: 'F3', test: true, skill: 'F', stem: 'When I got to the shop, the old price tags were gone: they ________ the prices.', verb: 'change', accept: ['had changed', 'had already changed'] },
   { kind: 'choice', id: 'D3', test: true, skill: 'D', stem: 'When Imran reached the stadium, the match ________. He missed the first goal.', ask: PICK, ans: 1,
     opts: [{ t: 'began' }, { t: 'had already begun' }, { t: 'Both are correct.' }] },
   { kind: 'speak', id: 'P1', test: true, skill: 'P', mode: 'test', prompt: { hi: 'Aap bank 3:05 pe pahunche. Bank 3:00 baje band ho gaya tha. Dost ko batao.', en: 'You reached the bank at 3:05. The bank closed at 3:00. Tell your friend.' },
@@ -413,7 +414,7 @@ export const STAGES: { key: Section; title: L; sub: L; mins: number }[] = [
   { key: 'learn', title: { hi: 'Seekho', en: 'Learn' }, sub: { hi: 'Rahul ki kahani aur ek rule', en: "Rahul's story and one rule" }, mins: 7 },
   { key: 'speak', title: { hi: 'Meera se baat karo', en: 'Talk to Meera' }, sub: { hi: 'Interview role-play, bolkar', en: 'Interview role-play, out loud' }, mins: 3 },
   { key: 'post', title: { hi: 'Final check', en: 'Final check' }, sub: { hi: 'Naye sawaal, dekho kitna seekha', en: 'New questions, see what you learned' }, mins: 4 },
-  { key: 'day2', title: { hi: 'Kal ka 1-minute check', en: 'Next-day check' }, sub: { hi: 'Kal bhi yaad raha, tabhi asli seekha', en: 'If it stays tomorrow, you really learned it' }, mins: 1 },
+  { key: 'day2', title: { hi: 'Kal ka 1-minute check', en: 'Next-day check' }, sub: { hi: '1 minute: dekhte hain kitna yaad raha', en: '1 minute: see what stayed with you' }, mins: 1 },
   { key: 'day3', title: { hi: 'Day 3 check', en: 'Day 3 check' }, sub: { hi: 'Memory ko lamba karo', en: 'Make the memory last' }, mins: 1 },
   { key: 'day7', title: { hi: 'Day 7: Interview ready', en: 'Day 7: Interview ready' }, sub: { hi: 'Ek hafte baad bhi? Toh pakka.', en: 'Still there after a week? Then it is yours.' }, mins: 1 },
 ];
@@ -430,10 +431,10 @@ export const ALL_STAGES = [DIAG_STAGE, FIX_STAGE, ...STAGES, ...U2_STAGES];
 
 /* Prompts-first feedback (Lyster & Saito 2010): on the first miss, point at the problem without giving the answer. */
 export const HINT: Partial<Record<string, L>> = {
-  form: { hi: '"had" ke just baad wala word dekho. Kya woh 3rd form hai? Phir bolo.', en: 'Look at the word right after "had". Is it the 3rd form? Say it again.' },
+  form: { hi: '"had" ke baad wala verb dekho. Kya woh 3rd form hai? Phir try karo.', en: 'Look at the verb after "had". Is it the 3rd form? Try again.' },
   nohad: { hi: 'Kaunsa kaam pehle hi ho chuka tha? Usse "had" ke saath bolo.', en: 'Which action was already finished? Say that one with "had".' },
   order: { hi: 'Kaunsa kaam PEHLE hua? "had" sirf usi ke saath.', en: 'Which action happened FIRST? "had" goes only with that one.' },
-  both: { hi: 'Aapne do baar "had" bola. Kaunsa kaam pehle hua tha?', en: 'You said "had" twice. Which action came first?' },
+  both: { hi: 'Aapne do baar "had" lagaya. Kaunsa kaam pehle hi ho chuka tha? "had" sirf usi pe.', en: 'You used "had" twice. Which action was already finished? Keep "had" only there.' },
   has: { hi: 'Yeh baat abhi ki hai ya past ki? Phir verb chuno.', en: 'Is this about now, or about the past? Choose the verb again.' },
   state: { hi: '"{v}" dekho: yeh abhi chal raha kaam hai, ya kuch jo aapke paas hai / aap jaante ho?', en: 'Look at "{v}": is it an action happening now, or something you have or know?' },
   nohave: { hi: '"I have…" ya "I know…" se shuru karke bolo.', en: 'Try starting with "I have…" or "I know…".' },
@@ -444,7 +445,7 @@ export const HINT: Partial<Record<string, L>> = {
 
 /* "Exactly right!" body per checker, so each unit praises its own structure */
 export const OK_BODY: Record<'pp' | 'state' | 'since' | 'overuse', L> = {
-  pp: { hi: 'Pehle wala kaam "had + 3rd form" mein, aur past moment simple past mein.', en: 'The earlier action is in "had + 3rd form", the past moment is in simple past.' },
+  pp: { hi: 'Past moment se PEHLE ho chuka kaam: had + 3rd form. Past moment khud simple past mein.', en: 'Finished before the past moment: had + 3rd form. The past moment itself stays simple past.' },
   state: { hi: 'Experience aur skills ke liye simple form: "I have", "I know". Bilkul interviewer jaisa.', en: 'Experience and skills take the simple form: "I have", "I know". Just what interviewers expect.' },
   since: { hi: 'Kitna time → "for", kab se → "since". Sahi.', en: 'A length of time takes "for"; a starting point takes "since".' },
   overuse: { hi: 'Ek hi past event: simple past. "had" ki zaroorat nahi.', en: 'One past event: simple past, no "had" needed.' },
@@ -452,7 +453,7 @@ export const OK_BODY: Record<'pp' | 'state' | 'since' | 'overuse', L> = {
 
 /* Feedback copy for checker verdict codes */
 export const MSG: Record<string, { t: L; m: L }> = {
-  ok: { t: { hi: 'Bilkul sahi!', en: 'Exactly right!' }, m: { hi: 'Pehle wala kaam "had + 3rd form" mein, aur past moment simple past mein.', en: 'The earlier action is in "had + 3rd form", the past moment is in simple past.' } },
+  ok: { t: { hi: 'Bilkul sahi!', en: 'Exactly right!' }, m: { hi: 'Past moment se PEHLE ho chuka kaam: had + 3rd form. Past moment khud simple past mein.', en: 'Finished before the past moment: had + 3rd form. The past moment itself stays simple past.' } },
   form: { t: { hi: 'Almost! Bas ek word', en: 'Almost! Just one word' }, m: { hi: '"had" ke baad 3rd form: had {v} → had {fix}', en: 'After "had", use the 3rd form: had {v} → had {fix}' } },
   nohad: { t: { hi: '"had" kahan hai?', en: 'Where is "had"?' }, m: { hi: 'Kaunsa kaam pehle ho chuka tha? Us kaam ke saath "had + 3rd form" lagao.', en: 'Which action was already done? Use "had + 3rd form" for that one.' } },
   order: { t: { hi: '"had" galat kaam pe hai', en: '"had" is on the wrong action' }, m: { hi: 'Aap baad mein pahunche, toh woh simple past. "had" sirf pehle wale kaam ke saath.', en: 'You arrived later, so that stays simple past. "had" goes only with the earlier action.' } },

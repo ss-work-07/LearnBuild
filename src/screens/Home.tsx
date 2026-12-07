@@ -5,7 +5,7 @@ import type { SlipId } from '../lib/slips';
 import { useStore, set, t, log, readiness, unitState, nextSection, dueAt, memory, nextReview, topSlip, get, score, unitMins, unitSections } from '../lib/store';
 import { play } from '../lib/audio';
 import { go, canInstall, install, onInstallChange, standalone, shareDiagnostic, downloadPlan, reminderSlots } from '../lib/nav';
-import { Btn, Meera, MemoryCurve, Sentence } from '../components/ui';
+import { Btn, Meera, MemoryCurve, Sentence, Legend } from '../components/ui';
 import { UnitPath } from './Unit';
 import { ALL_STAGES } from '../lib/content';
 import { Lock } from 'lucide-preact';
@@ -168,8 +168,9 @@ function ModuleHome({ desktop }: { desktop: boolean }) {
       <div class="hero-copy">
         <p class="eyebrow">{t({ hi: 'Past perfect · ek chhota lesson', en: 'Past perfect · one short lesson' })}</p>
         <h1>{t({ hi: 'Interview mein late? Sahi English mein batao kya ho chuka tha.', en: 'Late for an interview? Say what had already happened, in clear English.' })}</h1>
-        <p class="hero-outcome"><b>{t({ hi: 'Learning outcome:', en: 'Learning outcome:' })}</b> {t({ hi: 'is lesson ke baad aap bolkar bata paoge ki kisi past moment se pehle kya ho chuka tha (had + 3rd form), aur "had" sirf wahin lagaoge.', en: 'after this lesson you can say, out loud, what had already happened before a past moment (had + 3rd form), and use "had" only there.' })}</p>
+        <p class="hero-outcome"><b>{t({ hi: 'Learning outcome:', en: 'Learning outcome:' })}</b> {t({ hi: 'is lesson ke baad aap bolkar bata paayenge ki kisi past moment se pehle kya ho chuka tha (had + 3rd form), aur "had" sirf wahin lagaayenge.', en: 'after this lesson you can say, out loud, what had already happened before a past moment (had + 3rd form), and use "had" only there.' })}</p>
         <p class="sample"><Sentence text="When I {{reached}} the bus stop, the bus [[had already left]]." /></p>
+        <Legend />
         <div class="hero-actions">
           {nx ? <Btn onClick={() => go(`/learn/${nx}`)}>{started ? t({ hi: 'Jaari rakho', en: 'Continue' }) : t({ hi: 'Shuru karo', en: 'Start' })}: {t(ALL_STAGES.find(x => x.key === nx)!.title)}<ChevronRight size={18} /></Btn>
             : <Btn onClick={() => go('/results')}>{t({ hi: 'Result dekho', en: 'See your result' })}<ChevronRight size={18} /></Btn>}
@@ -191,7 +192,7 @@ function ModuleHome({ desktop }: { desktop: boolean }) {
   );
   const soon = (
     <section class="card soon">
-      <p class="eyebrow">{t({ hi: 'Is lesson mein nahi (jaan-boojhkar)', en: 'Not in this lesson (on purpose)' })}</p>
+      <p class="eyebrow">{t({ hi: 'Is lesson mein nahi (abhi ke liye)', en: 'Not in this lesson (on purpose)' })}</p>
       <ul>
         <li><Lock size={14} />{t({ hi: 'Negative', en: 'Negatives' })}: <i>hadn't</i></li>
         <li><Lock size={14} />{t({ hi: 'Sawaal', en: 'Questions' })}: <i>Had you…?</i></li>

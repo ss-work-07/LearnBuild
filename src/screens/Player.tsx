@@ -42,7 +42,8 @@ export function Player({ sec, desktop }: { sec: Section; desktop: boolean }) {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || (e.target as HTMLElement)?.tagName === 'TEXTAREA') return;
-      if ((e.target as HTMLElement)?.tagName === 'BUTTON') return;
+      const el = e.target as HTMLElement;
+      if (el?.tagName === 'BUTTON' && !el.matches('.opt, .choice-card, .chip-btn, .tile, .word')) return;
       if (action && !action.disabled) { e.preventDefault(); action.onClick(); }
     };
     addEventListener('keydown', h); return () => removeEventListener('keydown', h);
@@ -64,7 +65,7 @@ export function Player({ sec, desktop }: { sec: Section; desktop: boolean }) {
   };
   const next = () => {
     stop(); setAction(null); setFeedback(null);
-    set(x => { x.pos[sec] = i + 1; if (i + 1 >= list.length) { x.done[sec] = Date.now(); } });
+    set(x => { x.pos[sec] = i + 1; if (i + 1 >= list.length) { x.done[sec] = Date.now(); if (sec === 'learn') x.learnSkipped = false; } });
     if (i + 1 >= list.length) log('section_done', { sec });
     // The recap's button already says "Start the final check": go there, without an extra "interview done" screen.
     if (i + 1 >= list.length && sec === 'speak' && !get().done.post) go('/learn/post');
@@ -85,16 +86,17 @@ export function Player({ sec, desktop }: { sec: Section; desktop: boolean }) {
           <Bar value={Math.min(i, counted.length)} total={counted.length} />
         </div>
         {!test && !desktop && <button class="icon-btn" aria-label="Show the rule" onClick={() => setSheet(true)}><BookOpen size={20} /></button>}
-        {test && !desktop && sec !== 'pre' && sec !== 'diag' && <span class="test-pill" title="No hints during checks">{t({ hi: 'Hint nahi', en: 'No hints' })}</span>}
+        
       </header>
 
       <div class="player-main">
         <div class="player-col">
         <div class="player-body" key={`${sec}-${i}`} ref={body}>
           <div class="step-in">
-            {/^R[MFD]$/.test(step.id) && <div class="callout mastery"><Repeat size={16} /><p>{t({ hi: 'Isi type ka ek aur sawaal. Ek baar aur karne se yaad pakka hota hai.', en: 'One more of this kind. Doing it once more makes it stick.' })}</p></div>}
+            {/^R[MFD]$/.test(step.id) && <div class="callout mastery"><Repeat size={16} /><p>{t({ hi: 'Pehli baar jaisa ek aur sawaal. Ek baar aur karne se yaad pakki hoti hai.', en: 'One more like the one you found tricky. Doing it once more makes it stick.' })}</p></div>}
             {sec === 'diag' && i === 0 && <div class="callout"><p>{t({ hi: 'Meera 5 interview sawaal poochhegi. Jaise asli interview mein bologe, waise bolo. Hum sirf grammar sunte hain, accent kabhi nahi. Abhi koi feedback nahi; end mein aapki report.', en: 'Meera will ask 5 interview questions. Answer as you would in a real interview. We only listen for grammar, never accent. No feedback yet: your report comes at the end.' })}</p></div>}
-            {test && i === 0 && sec === 'pre' && <div class="callout"><p>{t({ hi: 'Jo sahi lage, woh chuno. Nahi pata toh "Pata nahi" dabao. Guess se behtar hai. Yahan koi hint nahi milega.', en: 'Pick what feels right. If you don\'t know, choose "Not sure"; that is better than a guess. There are no hints here.' })}</p></div>}
+            {test && i === 0 && (sec === 'post' || sec === 'u2post') && <div class="callout"><p>{t({ hi: 'Naye sawaal, koi marks nahi. Bas dekhna hai kitna seekha. Is baar hints nahi milenge, taaki result sach dikhaye.', en: 'New questions, no marks. Just a look at what you learned. No hints this time, so the result is honest.' })}</p></div>}
+            {test && i === 0 && sec === 'pre' && <div class="callout"><p>{t({ hi: 'Jo sahi lage, woh chuno. Nahi pata toh "Pata nahi" dabao. Andaaza lagane se yeh behtar hai. Yahan koi hint nahi milega.', en: 'Pick what feels right. If you don\'t know, choose "Not sure"; that is better than a guess. There are no hints here.' })}</p></div>}
             <View step={step} sec={sec} act={setAction} fb={setFeedback} record={record} next={next} desktop={desktop} />
           </div>
         </div>
@@ -166,10 +168,10 @@ function CoachRail({ sec, step, test, p, g }: { sec: Section; step: Step; test: 
 
 const DONE_COPY: Record<Exclude<Section, 'diag'>, { title: { hi: string; en: string }; body: { hi: string; en: string } }> = {
   pre: { title: { hi: 'Starting point save ho gaya', en: 'Your starting point is saved' }, body: { hi: 'Ab Rahul ki kahani se seekhte hain. Score abhi nahi dikhayenge, final check ke baad dono saath mein dekhenge.', en: "Now let's learn with Rahul's story. We'll show your score after the final check, so you can compare." } },
-  learn: { title: { hi: 'Rule aa gaya!', en: 'You have the rule!' }, body: { hi: 'Ab asli practice: Meera ke saath interview. Bolkar jawab dena hai.', en: 'Now the real practice: an interview with Meera. You will answer out loud.' } },
+  learn: { title: { hi: 'Rule aa gaya!', en: 'You have the rule!' }, body: { hi: 'Ab asli practice: Meera ke saath interview. Bolkar jawab do, ya type karo.', en: 'Now the real practice: an interview with Meera. Answer out loud, or type.' } },
   speak: { title: { hi: 'Interview ho gaya', en: 'Interview done' }, body: { hi: 'Ab final check. Naye sawaal, koi hint nahi.', en: 'Now the final check. New questions, no hints.' } },
   post: { title: { hi: 'Ho gaya!', en: 'Done!' }, body: { hi: 'Chalo dekhte hain aapne kitna seekha.', en: "Let's see how much you learned." } },
-  day2: { title: { hi: 'Shabaash, yaad raha!', en: 'Nice, it stayed with you!' }, body: { hi: 'Ek din baad bhi sahi. Yahi asli seekhna hai.', en: 'Still right a day later. That is real learning, not short-term memory.' } },
+  day2: { title: { hi: 'Shabaash, yaad raha!', en: 'Nice, it stayed with you!' }, body: { hi: 'Ek din baad bhi sab sahi.', en: 'Everything still right, a day later.' } },
   day3: { title: { hi: 'Memory mazboot ho rahi hai', en: 'The memory is getting stronger' }, body: { hi: 'Aakhri check 7th din. Uske baad yeh aapka ho gaya.', en: 'Last check on day 7. After that, it is yours.' } },
   day7: { title: { hi: 'Interview ready!', en: 'Interview ready!' }, body: { hi: 'Ek hafte baad bhi yaad hai. Ab yeh asli skill hai.', en: 'Still there after a week. That is a real skill now.' } },
   fix: { title: { hi: 'Fixed, aapke apne shabdon mein', en: 'Fixed, in your own words' }, body: { hi: 'Ab ise pakka karo: chhota unit, phir 7 din baad proof.', en: 'Now make it stick: a short unit, then proof in 7 days.' } },
@@ -199,9 +201,12 @@ function SectionDone({ sec, desktop }: { sec: Section; desktop: boolean }) {
   const spaced = ['day2', 'day3', 'day7', 'u2day2', 'u2day7'].includes(sec);
   const sc = spaced ? score(sec) : null;
   const held = !sc || sc.right / Math.max(1, sc.total) >= 0.75;
+  const perfect = !sc || sc.right === sc.total;
   const practiceAgain = sec === 'speak' && !!get().done.post;
   const c = practiceAgain ? { title: { hi: 'Practice ho gayi', en: 'Practice done' }, body: { hi: 'Badhiya. Jab mann ho, phir se Meera se baat karo.', en: 'Nice work. Come back and talk to Meera any time.' } }
     : !held ? { title: { hi: 'Thoda bhool gaye. Yeh normal hai', en: 'Some of it slipped. That is normal' }, body: { hi: `${sc!.right} / ${sc!.total} sahi. Bhoolna seekhne ka hissa hai: abhi neeche wale fix dekhne se yaad wapas pakki hoti hai.`, en: `${sc!.right} of ${sc!.total} right. Forgetting is part of learning: going over the fixes below now makes it stick again.` } }
+    : !perfect ? { title: { hi: 'Zyaadatar yaad raha', en: 'Most of it stayed' }, body: { hi: `${sc!.right} / ${sc!.total} sahi. Neeche wali ek cheez dekh lo.`, en: `${sc!.right} of ${sc!.total} right. Have a look at the one below.` } }
+    : sec === 'pre' && score('pre').right === score('pre').total ? { title: { hi: 'Sab sahi! Starting point save ho gaya', en: 'Every answer right. Starting point saved' }, body: { hi: 'Aap chaho toh lesson chhod ke seedha Meera ke saath practice kar sakte ho.', en: 'You can do the lesson anyway, or go straight to practice with Meera.' } }
     : sec === 'post' && !get().preview ? { title: { hi: 'Final check ho gaya', en: 'Final check done' }, body: { hi: 'Quick check → final check. Kal ek 1-minute check: kya yaad raha?', en: 'Quick check → final check. Tomorrow, a 1-minute check: did it stay?' } } : DONE_COPY[sec];
   const toResults = sec === 'post' || sec === 'day2' || sec === 'day3' || sec === 'day7' || sec === 'u2post' || sec === 'u2day2' || sec === 'u2day7';
   return (
@@ -214,8 +219,7 @@ function SectionDone({ sec, desktop }: { sec: Section; desktop: boolean }) {
         {spaced && <Review sec={sec} />}
         {finalCheck && <div class="card done-extra"><PlanPicker unit={unit.id} compact={unit.id === 1 && !get().preview} /></div>}
         {sec === 'pre' && score('pre').right === score('pre').total && <div class="card done-extra">
-          <p class="goal-q">{t({ hi: 'Aapne sab sahi kiya! Lesson chhod ke seedha Meera ke saath practice kar sakte ho.', en: 'You got every question right. You can skip the lesson and go straight to practice with Meera.' })}</p>
-          <Btn kind="secondary" class="wide" onClick={() => { set(x => { x.done.learn = Date.now(); }); log('learn_skipped', { pre: score('pre').right }); go('/learn/speak'); }}>{t({ hi: 'Seedha Meera se baat karo', en: 'Go straight to Meera' })}</Btn>
+          <Btn kind="secondary" class="wide" onClick={() => { set(x => { x.done.learn = Date.now(); x.learnSkipped = true; }); log('learn_skipped', { pre: score('pre').right }); go('/learn/speak'); }}>{t({ hi: 'Seedha Meera se baat karo', en: 'Go straight to Meera' })}</Btn>
         </div>}
         {proof && <div class="card done-extra">
           {get().preview && <>
@@ -244,7 +248,7 @@ function Review({ sec }: { sec: Section }) {
   const blank = (stem: string, fill: string) => stem.replace(/_{4,}/, fill);
   return (
     <div class="card review">
-      <p class="eyebrow">{t({ hi: 'Inhe theek karo', en: 'Go over these' })}</p>
+      <p class="eyebrow">{t({ hi: 'Sahi jawab yeh hain', en: 'The right answers' })}</p>
       {missed.map(q => {
         const a = s.ans[`${sec}:${q.id}`]?.a || '';
         const said = a && a !== '(not sure)' ? a : t({ hi: '(jawab nahi diya)', en: '(no answer)' });
@@ -253,7 +257,7 @@ function Review({ sec }: { sec: Section }) {
         if (q.kind === 'speak') {
           const v = a && a !== '(not sure)' ? verdictFor(q.check, a, q.cfg) : null;
           const m = v && MSG[v.code] ? t(MSG[v.code].m).replace('{v}', v.v || '').replace('{fix}', v.fix || '') : '';
-          return <div class="review-item"><p class="review-q">{t(q.prompt)}</p><p><s>{said}</s></p>{v && MSG[v.code] && <p class="muted"><b>{t(MSG[v.code].t)}.</b> {m}</p>}</div>;
+          return <div class="review-item"><p class="review-q">{t(q.prompt)}</p><p>“{said}”</p>{v && MSG[v.code] && <p class="muted"><b>{t(MSG[v.code].t)}.</b> {m}</p>}</div>;
         }
         return null;
       })}

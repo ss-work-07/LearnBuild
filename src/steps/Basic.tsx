@@ -4,9 +4,9 @@ import type { Step } from '../lib/content';
 import { LINES, MSG } from '../lib/content';
 import { checkBlank } from '../lib/checker';
 import { play, stop, buzz, prefetch } from '../lib/audio';
-import { t, log, get, set, profile, steps } from '../lib/store';
+import { t, log, get, set, profile, steps, unitSections } from '../lib/store';
 import { analyze } from '../lib/checker';
-import { UNITS, SLIPS } from '../lib/content';
+import { UNITS, SLIPS, ALL_STAGES } from '../lib/content';
 import { Said } from '../screens/Report';
 import { Line, Sentence, Timeline, Legend, Say, BusScene } from '../components/ui';
 import type { StepProps } from './types';
@@ -46,7 +46,7 @@ export function Choice({ step, act, fb, record, next, desktop }: StepProps<Of<'c
     const o = step.opts[k];
     if (k === step.ans) {
       setDone(true); buzz('ok'); record({ a: o.t, ok: bad.length === 0, tries: bad.length + 1 });
-      fb({ kind: 'ok', title: t(MSG.ok.t), body: o.why ? t(o.why) : undefined });
+      fb({ kind: 'ok', title: t(MSG.ok.t), body: o.why ? t(o.why).replace(/^(Bilkul|Exactly|Sahi|Right)[.!]s*/, '') : undefined });
     } else {
       const nb = [...bad, k]; setBad(nb); buzz('bad');
       if (nb.length >= 2) { setDone(true); record({ a: o.t, ok: false, tries: nb.length }); fb({ kind: 'bad', title: t({ hi: 'Koi baat nahi', en: 'No problem' }), body: `${o.why ? t(o.why) + ' ' : ''}${t({ hi: 'Sahi jawab:', en: 'Answer:' })} ${step.opts[step.ans].t}` }); }
@@ -124,7 +124,7 @@ export function Rows({ step, act, fb, record, next, desktop }: StepProps<Of<'row
   };
   const all = st.every(s => s.ok);
   const tried = st.every(s => s.ok || s.bad.length > 0);
-  useEffect(() => { act({ label: t(CONT), disabled: !all, hint: tried ? t({ hi: 'Jo ✕ hai, use phir se chuno', en: 'Choose again where you see ✕' }) : t({ hi: 'Har sawaal ka jawab do', en: 'Answer each one' }), onClick: next }); }, [all, tried]);
+  useEffect(() => { act({ label: t(CONT), disabled: !all, hint: tried ? t({ hi: 'Jahan ↺ hai, wahan phir se chuno', en: 'Choose again where you see ↺' }) : t({ hi: 'Har sawaal ka jawab do', en: 'Answer each one' }), onClick: next }); }, [all, tried]);
   useEffect(() => { prefetch(step.rows.map(r => r.say!).filter(Boolean)); }, []);
   return (
     <div>
@@ -137,7 +137,7 @@ export function Rows({ step, act, fb, record, next, desktop }: StepProps<Of<'row
             {r.opts.map((o, k) => <button class={`opt ${st[i].ok && k === r.ans ? 'ok' : st[i].bad.includes(k) ? 'bad' : ''}`} onClick={() => pick(i, k)}>{o}</button>)}
           </div>
           {(st[i].ok || st[i].bad.length > 0) && <p class={`row-hint ${st[i].ok ? '' : 'warn'}`}>{t(r.hint)}</p>}
-          {st[i].ok && r.tl && <Timeline a={r.tl[0]} b={r.tl[1]} compact />}
+          {st[i].ok && r.tl && <Timeline a={r.tl[0]} b={r.tl[1]} compact plain={r.tlPlain} />}
         </div>
       ))}
       {desktop && <p class="kbd-hint">Tip: use your mouse or tap. Press <kbd>Enter</kbd> to continue.</p>}
@@ -165,7 +165,8 @@ export function Story({ step, act, fb, record, next }: StepProps<Of<'story'>>) {
     if (k === step.ans) { setDone(true); buzz('ok'); record({ a: t(step.opts[k]), ok: bad.length === 0 }); fb({ kind: 'ok', title: t(MSG.ok.t), body: t(step.ok) }); }
     else { setBad([...bad, k]); buzz('bad'); fb({ kind: 'bad', title: t({ hi: 'Ek baar aur', en: 'Once more' }), body: t(step.bad) }); }
   };
-  useEffect(() => { act({ label: t(CONT), disabled: !done, hint: t({ hi: 'Neeche ka sawaal karo', en: 'Answer the question below' }), onClick: next }); }, [done]);
+  useKeys(step.opts.length, pick);
+  useEffect(() => { act({ label: t(CONT), disabled: !done, hint: t({ hi: 'Neeche wale sawaal ka jawab do', en: 'Answer the question below' }), onClick: next }); }, [done]);
   return (
     <div>
       <div class="story-head">
@@ -219,13 +220,14 @@ export function Teach({ step, act, next }: StepProps<Of<'teach'>>) {
         <Line id="n3" big />
       </div>
       <div class="formula" aria-label="had plus 3rd form"><span class="g1 chip lg"><i>1</i>had</span><b>+</b><span class="g1 chip lg">3rd form</span></div>
-      <p class="lead">{t({ hi: '"When he reached" ek past moment hai ②. Bus us moment se pehle ja chuki thi ①. Us pehle wale kaam ke liye: had + 3rd form.', en: '"When he reached" is a past moment ②. The bus had gone before that moment ①. For that earlier action: had + 3rd form.' })}</p>
+      <p class="lead">{t({ hi: '"When he reached" ek past moment hai ②. Bus us moment se pehle ja chuki thi ①. Us pehle wale kaam ke liye: had + 3rd form.', en: '"When he reached" is a past moment ②. The bus had left before that moment ①. For that earlier action: had + 3rd form.' })}</p>
+      <p class="note">{t({ hi: '"By the time I left…" bhi ek past moment hai, bilkul "When I left…" jaisa.', en: '"By the time I left…" marks a past moment too, just like "When I left…".' })}</p>
     </div>
   );
   if (step.view === 'bridge') return hi ? (
     <div>
       <p class="eyebrow">Hindi se jodo</p>
-      <h2>Yeh idea aap pehle se jaante ho</h2>
+      <h2>Yeh idea aap pehle se jaante hain</h2>
       <p class="lead">Hindi mein hum <b>"chuka tha / chuki thi / chuke the"</b> bolte hain. English mein wahi hai <b>had + 3rd form</b>.</p>
       <div class="card pairs">
         <div class="pair"><p class="l1">Bus ja <b>chuki thi</b>.</p><Line id="b1" /></div>
@@ -273,7 +275,8 @@ export function Teach({ step, act, next }: StepProps<Of<'teach'>>) {
 }
 
 /* ---------- tap tiles to build a sentence ---------- */
-const fmt = (s: string) => s + '.';   // tiles carry their own capitals
+// Names carry their own capitals; the sentence's first word is lowercase on its tile so casing can't give away the order.
+const fmt = (s: string) => s.charAt(0).toUpperCase() + s.slice(1) + '.';
 export function Build({ step, act, fb, record, next }: StepProps<Of<'build'>>) {
   const [pick, setPick] = useState<number[]>([]);
   const [tries, setTries] = useState(0);
@@ -291,7 +294,7 @@ export function Build({ step, act, fb, record, next }: StepProps<Of<'build'>>) {
   return (
     <div>
       <h2>{t({ hi: 'Sentence banao', en: 'Build the sentence' })}</h2>
-      <p class="lead">{t({ hi: 'Words ko sahi order mein tap karo. 1-2 words extra hain.', en: 'Tap the words in the right order. 1 or 2 words are extra.' })}</p>
+      <p class="lead">{t({ hi: 'Words ko sahi order mein tap karo. Ek word extra hai, aur "already" chaho toh chhod sakte ho.', en: 'Tap the words in the right order. One word does not belong, and "already" is optional.' })}</p>
       <div class="answer-zone" aria-live="polite">
         {pick.length ? pick.map(k => <button class="tile in" disabled={done} onClick={() => { setPick(pick.filter(x => x !== k)); fb(null); }}>{step.tiles[k]}</button>) : <span class="ph">{t({ hi: 'Yahan sentence banega', en: 'Your sentence appears here' })}</span>}
       </div>
@@ -314,7 +317,7 @@ export function Fix({ step, act, fb, record, next }: StepProps<Of<'fix'>>) {
       <p class="lead">{t({ hi: 'Ek word galat hai. Us pe tap karo.', en: 'One word is wrong. Tap it.' })}</p>
       <div class="words">{step.words.map((w, k) => (
         <button class={`word ${k === step.wrong && found ? (done ? 'ok' : 'bad') : miss.includes(k) ? 'miss' : ''}`} disabled={found} onClick={() => {
-          if (k === step.wrong) { setFound(true); fb({ kind: 'info', title: t({ hi: 'Haan, yahi word!', en: 'Yes, that one!' }), body: t({ hi: '"had" ke baad 2nd form kabhi nahi aata.', en: 'The 2nd form never comes after "had".' }) }); }
+          if (k === step.wrong) { setFound(true); fb({ kind: 'info', title: t({ hi: 'Haan, yahi word!', en: 'Yes, that one!' }), body: t({ hi: '"had" ke baad 3rd form aata hai: gone, went nahi.', en: 'After "had", use the 3rd form: gone, not went.' }) }); }
           else { setMiss([...miss, k]); buzz('bad'); fb({ kind: 'bad', title: t({ hi: 'Yeh word theek hai', en: 'This word is fine' }), body: t({ hi: '"had" ke just baad wala word dekho.', en: 'Look at the word right after "had".' }) }); }
         }}>{k === step.wrong && done ? step.fix[step.fixAns] : w}</button>
       ))}</div>
@@ -333,12 +336,13 @@ export function Fix({ step, act, fb, record, next }: StepProps<Of<'fix'>>) {
 /* ---------- confidence ---------- */
 export function Conf({ step, act, next }: StepProps<Of<'conf'>>) {
   const [sel, setSel] = useState<number | null>(null);
+  useKeys(3, setSel);
   useEffect(() => { act({ label: t(NEXT), disabled: sel === null, onClick: () => { const k = step.id === 'confPre' ? 'pre' : 'post'; set(s => { s.conf[k] = sel!; }); next(); } }); }, [sel]);
   return (
     <div>
       <p class="eyebrow">{t({ hi: 'Ek aakhri sawaal', en: 'One last question' })}</p>
-      <h2>{t({ hi: 'Aise sentences bolne mein aap kitne confident ho?', en: 'How confident do you feel saying sentences like this?' })}</h2>
-      <div class="card"><p class="stem sm"><Sentence text={LINES.cf} /></p></div>
+      <h2>{t({ hi: 'Aise sentences bolne mein aap kitne confident hain?', en: 'How confident do you feel saying sentences like this?' })}</h2>
+      <div class="card"><p class="stem sm"><Sentence text={LINES.cf} marks={step.id === 'confPost'} /></p></div>
       <div class="opts">{[{ hi: 'Bilkul nahi', en: 'Not confident' }, { hi: 'Thoda sa', en: 'A little' }, { hi: 'Kaafi confident', en: 'Quite confident' }].map((o, k) =>
         <button class={`opt ${sel === k ? 'sel' : ''}`} onClick={() => setSel(k)}>{t(o)}</button>)}</div>
     </div>
@@ -367,7 +371,7 @@ export function Intro({ step, act, next }: StepProps<Of<'intro'>>) {
       <div class="card objective">
         <p class="eyebrow">{t({ hi: 'Aapka lakshya', en: 'Your goal' })}</p>
         <p>{t(step.objective)}</p>
-        <ol class="obj-steps"><li>{t({ hi: 'Samjho (2 min)', en: 'Understand (2 min)' })}</li><li>{t({ hi: 'Practice, bolkar (6 min)', en: 'Practise out loud (6 min)' })}</li><li>{t({ hi: 'Check (2 min)', en: 'Check (2 min)' })}</li><li>{step.unit === 1 && !get().preview ? t({ hi: 'Kal ka check (1 min)', en: 'Next-day check (1 min)' }) : t({ hi: 'Day 7 proof (1 min)', en: 'Day-7 proof (1 min)' })}</li></ol>
+        <ol class="obj-steps">{unitSections(step.unit).filter(k => k !== 'pre' && k !== 'day3').map(k => ALL_STAGES.find(x => x.key === k)!).map(s => <li>{t(s.title)} ({s.mins} min)</li>)}</ol>
       </div>
     </div>
   );

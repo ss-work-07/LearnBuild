@@ -1,10 +1,17 @@
 import { Check, Lock, ChevronRight, ChevronLeft } from 'lucide-preact';
 import { ALL_STAGES, SLIPS, UNITS } from '../lib/content';
-import { useStore, set, t, unlocked, nextSection, dueAt, unitState, memory, nextReview, unitSections } from '../lib/store';
+import { useStore, set, t, unlocked, nextSection, dueAt, unitState, memory, nextReview, unitSections, steps } from '../lib/store';
 import { go } from '../lib/nav';
 import { Btn, MemoryCurve } from '../components/ui';
 
-const fmtLeft = (ms: number) => { const h = Math.max(0, Math.ceil(ms / 3600e3)); return h <= 1 ? 'in under an hour' : h < 36 ? `in ${h} hours` : `in ${Math.round(h / 24)} days`; };
+/** Spaced checks open by calendar day, so say the day ("tomorrow"), not a count of hours that ends at midnight. */
+const opensL = (at: number) => {
+  const day = (n: number) => { const d = new Date(n); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const days = Math.round((day(at) - day(Date.now())) / 864e5);
+  if (days <= 0) return t({ hi: 'Thodi der mein khulega', en: 'Opens soon' });
+  if (days === 1) return t({ hi: 'Kal khulega', en: 'Opens tomorrow' });
+  return t({ hi: `${days} din mein khulega`, en: `Opens in ${days} days` });
+};
 
 /** One unit = one slip: its path from lesson to the day-7 proof. */
 export function UnitPage({ id, desktop }: { id: 1 | 2; desktop: boolean }) {
@@ -49,13 +56,13 @@ export function UnitPath({ id, title }: { id: 1 | 2; title?: string }) {
           {stages.map((stg, k) => {
             const done = !!s.done[stg.key], open = unlocked(stg.key), current = nx === stg.key, due = dueAt(stg.key);
             const replay = ['learn', 'speak', 'u2learn', 'u2speak'].includes(stg.key);
-            const why = due ? t({ hi: `Khulega ${fmtLeft(due - Date.now())}`, en: `Opens ${fmtLeft(due - Date.now())}` }) : t({ hi: 'Pichhla step pehle', en: 'Finish the step before' });
+            const why = due ? opensL(due) : t({ hi: 'Pehle upar wala step karo', en: 'Finish the step above first' });
             return (
               <li class={`stage ${done ? 'done' : ''} ${current ? 'current' : ''} ${!open && !done ? 'locked' : ''} ${GAPS.includes(stg.key) && !GAPS.includes(u.sections[k - 1]) ? 'gap' : ''}`}>
-                <button disabled={!open || (done && !replay)} onClick={() => { if (done) set(x => { x.pos[stg.key] = 0; }); go(`/learn/${stg.key}`); }} aria-label={t(stg.title)}>
+                <button disabled={!open || (done && !replay)} onClick={() => { if (done && (s.pos[stg.key] || 0) >= steps(stg.key).length) set(x => { x.pos[stg.key] = 0; }); go(`/learn/${stg.key}`); }} aria-label={t(stg.title)}>
                   <span class="node">{done ? <Check size={18} /> : !open ? <Lock size={16} /> : k + 1}</span>
                   <span class="st-text"><b>{t(stg.title)}</b><small>{!open && !done ? why : t(stg.sub)}</small></span>
-                  <span class="st-meta">{done ? t({ hi: 'Ho gaya', en: 'Done' }) : `${stg.mins} min`}</span>
+                  <span class="st-meta">{done && stg.key === 'learn' && s.learnSkipped ? t({ hi: 'Chhoda', en: 'Skipped' }) : done ? t({ hi: 'Ho gaya', en: 'Done' }) : `${stg.mins} min`}</span>
                 </button>
               </li>
             );

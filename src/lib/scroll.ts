@@ -8,8 +8,9 @@ const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').match
 export const smoothOn = () => !reduced() && finePointer();
 
 // Nested scroll areas scroll on their own (sheet, feedback panel, text fields, wide tables).
-const prevent = (node: HTMLElement) => !!node.closest?.('.sheet, .fb, textarea, select, .table-wrap, .copied, [data-lenis-prevent]');
-const opts = { lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, prevent };
+// The laptop sidebar and coach rail are their own scroll areas: the page scroller must not swallow their wheel events.
+const prevent = (node: HTMLElement) => !!node.closest?.('.sheet, .fb, textarea, select, .table-wrap, .copied, .rail, .sidebar, [data-lenis-prevent]');
+const opts = { lerp: 0.14, wheelMultiplier: 1, smoothWheel: true, prevent };
 
 let page: Lenis | null = null;
 let frame = 0;

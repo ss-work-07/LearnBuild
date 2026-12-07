@@ -84,12 +84,24 @@ export function analyze(text: string, cfg?: SceneCfg | null): Verdict {
   return { code: hasPP ? 'has' : 'nohad', score: hasLater ? 1 : 0 };
 }
 
+/** Edit distance <= 2 between longer words: "answerd" ~ "answered". */
+function near(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 2 || a.length < 4) return false;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length] <= 2;
+}
+
 /** Check a gap-fill answer against accepted answers, with a diagnosis when wrong. */
 export function checkBlank(input: string, accept: string[], verb?: string): Verdict {
   const n = normalize(input).join(' ');
   if (accept.some(a => n === a || (' ' + n + ' ').includes(' ' + a + ' '))) return { code: 'ok', score: 3 };
   // "had answer": we know the verb, so name its 3rd form even when it isn't in our irregular list.
   if (verb && new RegExp(`\\bhad (already )?${verb}\\b`).test(n)) return { code: 'form', v: verb, fix: forms(verb)[2], score: 1 };
+  // A small spelling slip in the right form ("had answerd") is a spelling issue, not a missing "had".
+  const typo = verb ? n.match(/\bhad (?:already )?([a-z]+)\b/) : null;
+  if (verb && typo && typo[1] !== forms(verb)[2] && near(typo[1], forms(verb)[2])) return { code: 'form', v: typo[1], fix: forms(verb)[2], score: 2 };
   const r = analyze('x when y ' + n, null);
   return r.code === 'form' || r.code === 'has' ? r : { code: 'nohad', score: 0 };
 }

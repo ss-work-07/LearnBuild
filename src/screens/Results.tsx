@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Play, MessageCircle, ChevronRight, Clock, Share2, Brain, Trophy } from 'lucide-preact';
 import { SKILLS, STAGES, MSG, type Skill } from '../lib/content';
-import { useStore, t, score, unlocked, set, log, nextReview } from '../lib/store';
+import { useStore, t, score, unlocked, set, log, nextReview, steps } from '../lib/store';
+import { verdictFor } from '../lib/slips';
+import type { Section, Step } from '../lib/content';
 import { getClip } from '../lib/idb';
 import { go, shareDiagnostic } from '../lib/nav';
 import { Btn, Bar } from '../components/ui';
@@ -23,7 +25,11 @@ function SentenceCard({ label, k, tone }: { label: string; k: string; tone: 'bef
         {a && <span class={`pill ${a.ok ? 'ok' : tone === 'before' ? 'neutral' : 'bad'}`}>{a.ok ? t({ hi: 'Sahi', en: 'Correct' }) : tone === 'before' ? t({ hi: 'Shuruaat', en: 'Starting point' }) : t({ hi: 'Abhi nahi', en: 'Not yet' })} · {a.score ?? 0}/3</span>}
         {a?.src !== 'typed' && <Clip k={k} />}
       </div>
-      {a && !a.ok && tone !== 'before' && a.code && MSG[a.code] && <p class="said-why">{t(MSG[a.code].t)}</p>}
+      {a && !a.ok && a.a !== '(not sure)' && (() => {
+        const [sec, id] = k.split(':'); const q = steps(sec as Section).find(x => x.id === id) as Extract<Step, { kind: 'speak' }> | undefined;
+        const v = q ? verdictFor(q.check, a.a, q.cfg) : null; if (!v || !MSG[v.code]) return null;
+        return <p class={tone === 'before' ? 'said-fix' : 'said-why'}>{t(MSG[v.code].t)}{v.v && v.fix ? `: ${v.v} → ${v.fix}` : ''}</p>;
+      })()}
     </div>
   );
 }
@@ -44,7 +50,7 @@ export function Results({ desktop }: { desktop: boolean }) {
     const pct = post.right / Math.max(1, post.total), c = s.conf.post;
     if (c === 2 && pct < 0.75) return { hi: 'Aap kaafi confident the, par kuch sawaal galat hue. Yeh normal hai: "had" familiar lagta hai, isliye galti chhup jaati hai. Neeche wala tip zaroor karo.', en: 'You felt quite confident, but missed a few. That is normal: "had" feels familiar, which hides mistakes. Do the tip below.' };
     if (c < 2 && pct >= 0.75) return { hi: 'Aapko lagta tha nahi aata, par score achha hai! Aap jitna sochte ho, usse zyada jaante ho. Bolne mein hichkichao mat.', en: 'You felt unsure, but you scored well. You know more than you think, so speak up.' };
-    return { hi: 'Aapka confidence aur score match karte hain. Matlab aapko pata hai aapko kya aata hai, jo seekhne ki sabse badi skill hai.', en: 'Your confidence matches your score. You know what you know, and that is the most useful learning skill there is.' };
+    return { hi: 'Aapka confidence aur score match karte hain. Matlab aap sahi andaaza lagate hain ki aapko kitna aata hai. Yeh seekhne mein bahut kaam aata hai.', en: 'Your confidence matches your score: you judge well what you know. That helps you decide what to practise.' };
   })();
   const PLANS = [{ hi: 'Agle interview mein', en: 'In my next interview' }, { hi: 'Office standup/call mein', en: 'At a work standup or call' }, { hi: 'Dost ko din batate hue', en: 'Telling a friend about my day' }];
   const gain = post.right - pre.right;
@@ -93,7 +99,7 @@ export function Results({ desktop }: { desktop: boolean }) {
         <p>{weak ? t(tips[weak]) : t({ hi: 'Aaj kisi ko apne din ke baare mein ek sentence bolo: "When I reached ..., ... had already ..."', en: 'Tell someone one sentence about your day today: "When I reached ..., ... had already ..."' })}</p>
         <div class="row wrap">
           {d2open && rev ? <Btn onClick={() => go(`/learn/${rev.sec}`)}>{t({ hi: '1-minute check shuru karo', en: 'Start the 1-minute check' })}<ChevronRight size={18} /></Btn>
-            : rev && <a class="btn primary" href={reminder} target="_blank" rel="noopener"><MessageCircle size={18} />{t({ hi: 'Kal WhatsApp pe yaad dilao', en: 'Remind me on WhatsApp' })}</a>}
+            : rev && <a class="btn primary" href={reminder} target="_blank" rel="noopener"><MessageCircle size={18} />{t({ hi: 'Khud ko WhatsApp reminder bhejo', en: 'Send yourself a WhatsApp reminder' })}</a>}
           <Btn kind="secondary" onClick={() => { set(x => { x.pos.speak = 0; }); log('practice_again'); go('/learn/speak'); }}>{t({ hi: 'Meera ke saath phir practice', en: 'Practise with Meera again' })}</Btn>
         </div>
         {s.labs && <div class="plan">

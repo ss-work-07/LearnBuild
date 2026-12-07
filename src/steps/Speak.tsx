@@ -3,7 +3,7 @@ import { Mic, Square, Keyboard, RotateCcw, Volume2 } from 'lucide-preact';
 import type { Step } from '../lib/content';
 import { LINES, MSG, HINT, OK_BODY, plain } from '../lib/content';
 import { normalize, type Verdict } from '../lib/checker';
-import { verdictFor as checkWith, detectSince, diagnose } from '../lib/slips';
+import { verdictFor as checkWith, detectSince, detectState, diagnose } from '../lib/slips';
 import { Recorder, play, buzz, prefetch } from '../lib/audio';
 import { transcribe, aiStatus, onAiStatus, AiError } from '../lib/api';
 import { putClip } from '../lib/idb';
@@ -118,9 +118,9 @@ export function Speak({ step, sec, act, fb, record, next, desktop }: StepProps<S
       setSolved(true); buzz('ok'); log('solved', { id: step.id, sec, tries: n, arm: get().exp?.fb });
       record({ a: said, ok: n === 1, score: v.score, code: v.code, src, tries: n });
       // Unit 2 checks only "I have"; if a "since 2 years" slipped in too, say so instead of a bare "Exactly right!".
-      const since = step.check === 'state' && detectSince(said);
+      const other = (step.check !== 'state' && detectState(said)) || (step.check !== 'since' && detectSince(said)) || null;
       fb({ kind: 'ok', title: t(MSG.ok.t), body: v.code === 'nolater' ? t({ hi: 'Sahi! Meera ne past moment pehle hi bata diya tha, isliye chhota jawab bhi theek hai.', en: 'Right! Meera already gave the past moment, so a short answer works too.' }) : t(OK_BODY[step.check ?? 'pp']),
-        extra: <>{since && <p class="ai-tip">{t({ hi: 'Ek aur cheez:', en: 'One more thing:' })} <b>{since.wrong} → {since.fix}</b></p>}{tip && <p class="ai-tip">{tip}</p>}</> });
+        extra: <>{other && <p class="ai-tip">{t({ hi: 'Ek aur cheez jo interviewer notice karte hain:', en: 'One more thing interviewers notice:' })} <b>{other.wrong} → {other.fix}</b></p>}{tip && <p class="ai-tip">{tip}</p>}</> });
       if (role && step.reply) setTimeout(() => play(step.reply!), 600);
       return;
     }
@@ -143,7 +143,7 @@ export function Speak({ step, sec, act, fb, record, next, desktop }: StepProps<S
   // Primary action
   useEffect(() => {
     if (step.test) {
-      act({ label: t({ hi: 'Aage', en: 'Next' }), disabled: phase !== 'heard', hint: t({ hi: 'Pehle jawab do', en: 'Answer first' }), onClick: () => {
+      act({ label: t({ hi: 'Aage', en: 'Next' }), disabled: phase !== 'heard', hint: typed ? t({ hi: 'Pehle "Jawab save karo" dabao', en: 'Tap "Save answer" first' }) : t({ hi: 'Pehle jawab do', en: 'Answer first' }), onClick: () => {
         const v = verdict!;
         if (step.probes) {
           // Mock interview: an answer is "ok" when it shows none of the slips this question listens for (logs match the report).
@@ -153,7 +153,7 @@ export function Speak({ step, sec, act, fb, record, next, desktop }: StepProps<S
         log('spoken_item', { id: step.id, ms: Date.now() - t0.current }); next();
       } });
     } else {
-      act({ label: t({ hi: 'Aage badho', en: 'Continue' }), disabled: !(solved || afterModel), hint: showModel ? t({ hi: 'Model sentence ek baar khud bolo', en: 'Say the model sentence once yourself' }) : t({ hi: 'Pehle Meera ko jawab do', en: 'Answer Meera first' }), onClick: next });
+      act({ label: t({ hi: 'Aage badho', en: 'Continue' }), disabled: !(solved || afterModel), hint: showModel ? t({ hi: 'Model sentence ek baar khud bolo', en: 'Say the model sentence once yourself' }) : tries > 0 ? t({ hi: 'Theek karke phir check karo', en: 'Fix it and check again' }) : t({ hi: 'Pehle Meera ko jawab do', en: 'Answer Meera first' }), onClick: next });
     }
   }, [phase, verdict, solved, showModel, afterModel, typed, tries]);
 
@@ -187,7 +187,7 @@ export function Speak({ step, sec, act, fb, record, next, desktop }: StepProps<S
 
       {!(solved) && (typed ? (<>
         {err && <p class="err" role="alert">{err}</p>}
-        <TypeBox test={!!step.test} disabled={phase === 'heard' && step.test} onSubmit={s => { setErr(''); evaluate(s, 'typed'); }} canMic={Recorder.supported() && ai !== 'off'} onMic={() => { setTyped(false, true); setErr(''); setPhase('ready'); }} />
+        <TypeBox focus={get().inputPref === 'type'} test={!!step.test} disabled={phase === 'heard' && step.test} onSubmit={s => { setErr(''); evaluate(s, 'typed'); }} canMic={Recorder.supported() && ai !== 'off'} onMic={() => { setTyped(false, true); setErr(''); setPhase('ready'); }} />
       </>) : (
         <div class="mic-zone">
           {err && <p class="err" role="alert">{err}</p>}
@@ -215,17 +215,17 @@ export function Speak({ step, sec, act, fb, record, next, desktop }: StepProps<S
   );
 }
 
-function TypeBox({ onSubmit, canMic, onMic, disabled, test }: { onSubmit: (s: string) => void; canMic: boolean; onMic: () => void; disabled?: boolean; test?: boolean }) {
+function TypeBox({ onSubmit, canMic, onMic, disabled, test, focus }: { onSubmit: (s: string) => void; canMic: boolean; onMic: () => void; disabled?: boolean; test?: boolean; focus?: boolean }) {
   const [v, setV] = useState('');
   const submit = () => { if (v.trim() && !disabled) onSubmit(v.trim()); };
   return (
     <div class="typebox">
-      <textarea class="field" rows={3} value={v} disabled={disabled} enterkeyhint="done" placeholder={test ? t({ hi: 'Apna sentence likho', en: 'Type your sentence' }) : 'When I reached …'} onInput={e => setV((e.target as HTMLTextAreaElement).value)}
+      <textarea class="field" rows={3} value={v} disabled={disabled} enterkeyhint="done" maxLength={300} autoFocus={focus && !disabled} placeholder={test ? t({ hi: 'Apna sentence likho', en: 'Type your sentence' }) : 'When I reached …'} onInput={e => setV((e.target as HTMLTextAreaElement).value)}
         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} aria-label="Your sentence" />
       <div class="row between">
         {canMic ? <button class="link" onClick={onMic}><Mic size={16} />{t({ hi: 'Bolkar jawab do', en: 'Speak instead' })}</button> : <span />}
         {/* mousedown default would blur the field first; the layout then shifts (keyboard mode ends) and the tap misses. */}
-        <button class="btn secondary sm" disabled={!v.trim() || disabled} onMouseDown={e => e.preventDefault()} onClick={submit}>{t({ hi: 'Check karo', en: 'Check' })}</button>
+        <button class="btn secondary sm" disabled={!v.trim() || disabled} onMouseDown={e => e.preventDefault()} onClick={submit}>{test ? (disabled ? t({ hi: 'Save ho gaya ✓', en: 'Saved ✓' }) : t({ hi: 'Jawab save karo', en: 'Save answer' })) : t({ hi: 'Check karo', en: 'Check' })}</button>
       </div>
     </div>
   );

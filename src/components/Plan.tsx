@@ -7,7 +7,7 @@ import { Btn } from './ui';
 /* Implementation intention (Gollwitzer & Sheeran 2006): the learner picks WHEN and WHERE the next check happens,
    tied to a routine they already have (event cue, Stawarz 2015). Reminders go out only at that slot. */
 const ANCHORS = [
-  { id: 'chai', l: { hi: 'Subah ki chai ke baad', en: 'After morning chai' }, hour: 8 },
+  { id: 'chai', l: { hi: 'Subah ki chai ke baad', en: 'After morning tea or coffee' }, hour: 8 },
   { id: 'commute', l: { hi: 'College/office jaate hue', en: 'On my commute' }, hour: 9 },
   { id: 'lunch', l: { hi: 'Lunch ke baad', en: 'After lunch' }, hour: 14 },
   { id: 'night', l: { hi: 'Sone se pehle', en: 'Before bed' }, hour: 21 },
