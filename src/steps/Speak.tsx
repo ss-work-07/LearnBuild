@@ -33,7 +33,8 @@ function Heard({ text, v, hideFix }: { text: string; v?: Verdict; hideFix?: bool
   return (
     <p class="heard">{words.map((w, i) => {
       const isWrong = v?.code === 'form' && lower[i] === v.v && i === j;
-      const inChunk = hadAt >= 0 && i >= hadAt && i <= j && v?.code !== 'form';
+      // Blue means "the earlier action": only mark the had-chunk when it really is on that action.
+      const inChunk = hadAt >= 0 && i >= hadAt && i <= j && (v?.code === 'ok' || v?.code === 'nolater');
       if (isWrong) { const core = w.replace(/[^A-Za-z']+$/, ''), tail = w.slice(core.length); return <span key={i}><span class="w-bad">{core}</span>{!hideFix && <em class="w-fix"> → {v!.fix}</em>}{tail} </span>; }
       return <span key={i}><span class={inChunk ? 'w-g1' : ''}>{w}</span> </span>;
     })}</p>

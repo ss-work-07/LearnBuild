@@ -1,4 +1,4 @@
-import { json } from './_lib/guard';
+﻿import { json } from './_lib/guard.js';
 
 /** Lets the app decide up front whether to offer speaking (AI on) or typing only (AI off). */
 export function GET() {

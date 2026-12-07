@@ -88,7 +88,7 @@ export function Tpo({ desktop }: { desktop: boolean }) {
         <section class="card table-wrap">
           <table>
             <thead><tr><th>Student</th><th>Batch</th>{SLIP_IDS.map(k => <th>{SLIPS[k].name.en}</th>)}<th>Updated</th></tr></thead>
-            <tbody>{rows.sort((a, b) => a.n.localeCompare(b.n)).map(r => <tr><td>{r.n}</td><td>{r.c}</td>{SLIP_IDS.map(k => <td><span class={`pill ${r.s[k]?.[0] !== 's' ? 'neutral' : r.s[k]?.[1] === 'p' ? 'ok' : r.s[k]?.[1] === 'f' ? 'warn' : 'bad'}`}>{STATUS[r.s[k]?.[0]]}{r.s[k]?.[0] === 's' ? ` · ${UNIT[r.s[k]?.[1]]}` : ''}</span></td>)}<td>{new Date(r.t).toLocaleDateString()}</td></tr>)}</tbody>
+            <tbody>{rows.sort((a, b) => a.n.localeCompare(b.n)).map(r => <tr><td>{r.n}</td><td>{r.c}</td>{SLIP_IDS.map(k => <td><span class={`pill ${r.s[k]?.[0] !== 's' ? 'neutral' : r.s[k]?.[1] === 'p' ? 'ok' : r.s[k]?.[1] === 'f' ? 'fixed' : 'bad'}`}>{STATUS[r.s[k]?.[0]]}{r.s[k]?.[0] === 's' ? ` · ${UNIT[r.s[k]?.[1]]}` : ''}</span></td>)}<td>{new Date(r.t).toLocaleDateString()}</td></tr>)}</tbody>
           </table>
         </section>
         <div class="row wrap"><Btn kind="secondary" class="sm" onClick={csv}><Download size={15} />Export CSV</Btn><Btn kind="danger" class="sm" onClick={() => { if (confirm('Remove all reports from this device?')) save([]); }}><Trash2 size={15} />Clear</Btn></div>

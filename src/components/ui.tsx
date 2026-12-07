@@ -5,7 +5,7 @@ import { LINES, PRINCIPLES, type PKey } from '../lib/content';
 import { play } from '../lib/audio';
 import { log, t } from '../lib/store';
 
-/** Renders lesson markup. [[x]] = earlier action (marigold, ①), {{x}} = the past moment (blue outline, ②).
+/** Renders lesson markup. [[x]] = earlier action (blue fill, ①), {{x}} = the past moment (violet ring, ②).
  *  Colour is never the only cue: each mark carries its number. */
 export function Sentence({ text, marks = true, class: cls = '' }: { text: string; marks?: boolean; class?: string }) {
   const parts = text.split(/(\[\[.+?\]\]|\{\{.+?\}\})/g).filter(Boolean);
@@ -53,7 +53,8 @@ export function Btn({ kind = 'primary', children, ...p }: { kind?: 'primary' | '
 export function Logo({ small }: { small?: boolean }) {
   return (
     <span class={`logo ${small ? 'small' : ''}`}>
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor" /><circle cx="11" cy="16" r="4.5" fill="#f5a400" /><circle cx="21.5" cy="16" r="4" fill="none" stroke="#7aa2ff" stroke-width="2.5" /></svg>
+      {/* The grammar is the brand: a filled dot (1, the finished action) and a ring (2, the past moment). */}
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="lg-bg" /><circle cx="11" cy="16" r="4.5" fill="#7d9cf2" /><circle cx="21.5" cy="16" r="4" fill="none" stroke="#c3a8f5" stroke-width="2.5" /></svg>
       <b>Chuka</b>
     </span>
   );
@@ -63,8 +64,8 @@ export function Logo({ small }: { small?: boolean }) {
 export function Meera({ size = 64, talking }: { size?: number; talking?: boolean }) {
   return (
     <svg class={`avatar ${talking ? 'talking' : ''}`} width={size} height={size} viewBox="0 0 64 64" aria-label="Meera">
-      <circle cx="32" cy="32" r="32" fill="#ffe2c2" />
-      <path d="M12 64c2-12 10-18 20-18s18 6 20 18z" fill="#2b3a67" />
+      <circle cx="32" cy="32" r="32" class="av-bg" />
+      <path d="M12 64c2-12 10-18 20-18s18 6 20 18z" fill="#2c2c33" />
       <path d="M26 46l6 8 6-8z" fill="#fff" />
       <path d="M17 30c0-11 7-17 15-17s15 6 15 17c0 6-2 10-2 10H19s-2-4-2-10z" fill="#1d1a22" />
       <ellipse cx="32" cy="32" rx="11" ry="13" fill="#c98b62" />
@@ -79,9 +80,9 @@ export function Meera({ size = 64, talking }: { size?: number; talking?: boolean
 export function Rahul({ size = 64 }: { size?: number }) {
   return (
     <svg class="avatar" width={size} height={size} viewBox="0 0 64 64" aria-label="Rahul">
-      <circle cx="32" cy="32" r="32" fill="#d9e6ff" />
-      <path d="M12 64c2-12 10-18 20-18s18 6 20 18z" fill="#f2f2f2" />
-      <path d="M29 46h6l-3 12z" fill="#2563eb" />
+      <circle cx="32" cy="32" r="32" class="av-bg" />
+      <path d="M12 64c2-12 10-18 20-18s18 6 20 18z" fill="#f4f4f2" />
+      <path d="M29 46h6l-3 12z" fill="#45454d" />
       <ellipse cx="32" cy="31" rx="11" ry="13" fill="#a8714d" />
       <path d="M20 28c0-9 6-13 12-13s13 3 12 13c-3-4-8-6-12-6-5 0-9 2-12 6z" fill="#231f1d" />
       <circle cx="28" cy="31" r="1.4" fill="#1d1a22" /><circle cx="36" cy="31" r="1.4" fill="#1d1a22" />
@@ -119,7 +120,7 @@ export function WhyCard({ p, gagne }: { p: PKey; gagne?: string }) {
   return <div class="card why-card"><p class="eyebrow"><Brain size={14} /> {t({ hi: 'Learning design', en: 'Learning design' })}</p><b class="why-name">{P.name}</b>{gagne && <p class="why-gagne">{gagne}</p>}<p>{t(P.why)}</p><cite>{P.src}</cite></div>;
 }
 
-/** Worked example as a moving picture: the bus (action 1, marigold) leaves at 9:00, Rahul (moment 2, blue) arrives at 9:05.
+/** Worked example as a moving picture: the bus (action 1, blue) leaves at 9:00, Rahul (moment 2, violet) arrives at 9:05.
  *  The colours and numbers are the same ones every sentence uses, so the picture and the grammar marks teach one idea. */
 export function BusScene({ run = 0, still }: { run?: number; still?: boolean }) {
   return (
