@@ -66,7 +66,9 @@ export const usesSinceRight = (text: string) => !detectSince(text) && /\b(for\s+
 
 /* ---------- 3. "had" for a single past event: "I had joined TCS in 2022" ---------- */
 export function detectHadOveruse(text: string): Hit | null {
-  if (/\b(when|by the time|before|after|already)\b/i.test(text)) return null; // there may be a real past moment
+  // A real past moment ("when I reached", "by the time", "before", "after I…") can license "had": stay quiet.
+  // But "after that", "and then", "first … then" only tell events in order, so "had" there is overuse.
+  if (/\b(when|by the time|before|already)\b/i.test(text) || /\bafter (?!that\b|this\b)/i.test(text)) return null;
   const w = words(text), c = w.map(clean);
   for (let i = 0; i < c.length - 1; i++) {
     if (c[i] !== 'had' && !/'d$/.test(c[i])) continue;

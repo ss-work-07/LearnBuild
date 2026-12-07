@@ -193,7 +193,37 @@ The design is visible in the product, not only in this document: on a phone, a "
 
 **Scope discipline.** The assignment's single past-perfect module is what opens by default. Where this could go next (a 3-minute mock interview that finds a learner's slips, a second unit, a placement-officer view) is built as a hidden *product preview* (Settings → tester tools), so it shows the thinking without diluting the module. The strategy, riskiest assumptions and kill criteria are in `appendix/PRODUCT-STRATEGY.md`.
 
-## 10. Testing with a real learner, and what changed
+## 10. Testing, and what changed
+
+### 10a. Simulated walkthroughs (AI personas, not real people)
+
+Before testing with real learners, I ran two rounds of **simulated** think-aloud sessions: five AI agents, each playing one learner persona, drove the app end to end in a real browser at phone size (360 px), typed their spoken answers in character, did the spaced check, and then answered the post-session interview from TESTING.md without the app. They are a structured usability and copy review, **not evidence that real learners learn**; their scores below only show that the path is completable and where it breaks.
+
+| Persona | Why this persona | Quick check → final → next day |
+|---|---|---|
+| Priya, 22, Jaipur, Hinglish | The core error: *had* for any past event | 6 → 10 / 11 → 3/4 |
+| Arun, 27, Chennai, Tamil, English mode | No Hindi: does English stand alone? | 5 → 11 / 11 → 3/4 |
+| Sana, 19, Lucknow, anxious, shared phone | Tone, typing, weak 3rd forms | 2 → 10 / 11 → 2/4 |
+| Rohit, 31, Pune, impatient | Robustness, laptop, a learner who already knows it | 11 → 10 / 11 → 4/4 |
+| Meenal, 24, Bhopal, placement batch | The product-preview path (mock interview → fix → prove) | 5 → 11 / 11 → 11/12 over three spaced checks |
+
+**What they surfaced, and what changed:**
+
+| Finding | Change |
+|---|---|
+| A correct *"the bus had already left"* was marked "had on the wrong action": the scene lists had *leave* as both the earlier action and the past moment. It even rejected its own model sentence, and the mock interview reported it as a slip. | The scene's earlier action wins; a test now checks every speaking item against its own model answer and several paraphrases. |
+| With the scene in the transcription prompt, a clip with no speech came back as the ideal answer. | Scored items never send the scene; the prompt forbids guessing; near-silent clips aren't sent. |
+| A correct sentence about a different situation scored 3/3. | Scored spoken answers must be about their own scene. |
+| The success line "the earlier action takes *had*" pushed learners to put *had* in plain sequences (*"…cleaned my room and then went…"*). | It now says "finished **before the past moment**"; an extra "…and then…" practice item; a missed when-to-use item in the quick check earns extra practice. |
+| ① ② were reused as plain order numbers on the *left* vs *had left* timeline, and shown before they were taught. | They now mean only the grammar roles; neutral numbers elsewhere; a legend on Home. |
+| "Exactly right!" praised whole answers containing *"I am having 3 years experience"*. | Any speaking step now names other interview slips it hears (*am having → have*, *since → for*). |
+| A false rule line ("the 2nd form never comes after *had*") and "By the time" used but never taught. | Corrected; one line teaches "By the time" as a past moment. |
+| Red ✗ and a "Test" badge felt like an exam to the anxious learner; a 2/4 next-day check said "Well done". | Amber "not yet" with ↺; reassurance on the final check; honest results that list the right answers. |
+| Typing wasn't remembered on a shared phone; the first tap on "Check" was lost when the keyboard closed. | Typing is remembered; the button keeps the tap. |
+| Hinglish mixed *aap* with *-oge/ho*; some lines read machine-translated. | One register (*aap … -enge/hain*); lines rewritten. |
+| (Product preview) The mock-interview report told a student her *had* was correct when one answer had *"after that I had made…"*, and the placement dashboard showed her "100% ready" with a slip still open. | Plain sequences ("after that", "then") now count as overuse, and two more interview questions listen for it; readiness counts every slip heard, including ones without a unit yet. A report must never tell an officer something false. |
+
+### 10b. Real learner session
 
 _To fill after testing (TESTING.md has the script):_
 - **Who:** age, mother tongue, phone, English level (not fluent).
@@ -216,12 +246,14 @@ _To fill after testing (TESTING.md has the script):_
 
 ---
 
-## Video script (about 3.5 minutes; follows the brief's questions)
+## Video script (about 3.5–4 minutes; follows the brief's questions)
 
-1. **Scope (0:00–0:30).** "One piece of the past perfect: what was already done before a past moment. *When I reached the bus stop, the bus had already left.* That's enough to answer 'You're late, what happened?' in an interview. I left out negatives, questions, reported speech and conditionals; each is a new form or meaning."
-2. **Mistakes (0:30–1:00).** "In Hindi, *gaya tha* is plain past, so learners say *I had gone to Goa last year*. So the lesson links *had* to *chuka tha*, not *tha*, teaches when NOT to use *had*, and tests it. Watch *had went*: it's underlined, and the first hint asks them to look at the word after *had* before showing the answer."
-3. **Flow (1:00–1:40).** "Pre-test with no hints. Then their own pre-test sentence as the hook. A short animated story, meaning first. The rule, the Hindi bridge, the form, recall with the table hidden, when NOT to use it. Practice with less and less help, then speaking with Meera. Then a parallel post-test, and a check the next day."
-4. **Explanations, examples, question types (1:40–2:15).** "One rule, 'before a past moment', because it also explains when not to use *had*. Every example is from an interview day. Each question type has a job: meaning, form, when to use it, and speaking, which is the goal."
-5. **Screen elements and language (2:15–2:45).** Show the phone. "One button in the thumb zone, feedback that says why, 'Not sure' in tests, and your own words with the wrong word underlined. Explanations in Hinglish in Roman script, because that's how this learner writes. English for other mother tongues. Meera always speaks English."
-6. **Measuring (2:45–3:10).** "Parallel A and B tests, nothing shared with the lesson, scored by fixed rules. I know they can use it when the spoken answer is right, they hold back *had* where it's wrong, and it still holds the next day."
-7. **Research and testing (3:10–3:40).** "Before building: Swan, Indian English research, feedback and spacing studies, Duolingo and AI tutors. I tested with ___ . I saw ___ , so I changed ___ ."
+1. **Scope (0:00–0:30).** *Show Home and the learning outcome.* "One piece of the past perfect: what had already happened before a past moment. *When I reached the bus stop, the bus had already left.* It's the smallest piece a learner can use the same day: it answers an interviewer's 'You're late, what happened?'. I left out negatives, questions, reported speech and the continuous form; each is a new form or meaning, and one session should make one thing stick."
+2. **Mistakes (0:30–1:00).** *Show the Hindi bridge, then "When NOT to use had".* "The biggest risk is overuse. In Hindi, *gaya tha* is plain past, so learners say *I had gone to Goa last year*. So I don't teach 'the first of two actions gets *had*', which causes overuse. I teach 'already done before a past moment', link it to *chuka tha*, not *tha*, and give a whole step to when *not* to use it. *Had went* and *had* on the wrong action each get their own feedback."
+3. **Flow (1:00–1:35).** *Show the quick check, the learner's own sentence, the animated bus.* "I designed backwards from the spoken outcome. A quick check first, with no score shown, because trying first primes learning. The lesson opens with the learner's own sentence. Meaning before form: a story, then the rule, then the Hindi bridge. Practice gives less help each time (choose, build, fix, type) and ends with the real task: answering Meera, an HR manager, out loud. Then a final check, and a one-minute check the next day."
+4. **Explanations and examples (1:35–1:55).** *Show the ① ② marks and the timeline.* "Every example is from one interview day, because that's this learner's goal. The earlier action is always a filled blue ①, the past moment a violet ring ②, in the sentences, the timeline and the picture: one code for one idea, with numbers so colour is never the only cue."
+5. **Question types (1:55–2:20).** "Each type has a job. 'Which happened first?' checks meaning without the form. In 'choose the form', the wrong options are real learner errors. 'Explain why' brings out wrong beliefs like '*had* means very old'. Correct-or-wrong items catch overuse. Speaking is the outcome, so it carries the most weight."
+6. **Screen elements (2:20–2:45).** *Show amber feedback, then green.* "One button in the thumb zone, and when it's disabled it says why. Feedback says why; the first miss gets a hint, not the answer. The screens are white and grey so colour means something: green is correct, amber is 'not yet', not red, because this learner is anxious about speaking. Typing is one tap away, for shared phones."
+7. **Language (2:45–3:00).** *Switch Hinglish ↔ English.* "Explanations in Hinglish, in Roman script, because that's how this learner writes on WhatsApp. Speakers of other Indian languages get simple English, since a Hindi bridge won't help them. Every English sentence, Meera and the tests stay in English."
+8. **Measuring (3:00–3:25).** *Show Results with the before/after sentences.* "Parallel A and B tests, counterbalanced, nothing reused from the lesson. Gemini only writes down what was said; a fixed checker scores it. I'll know they can use it when their spoken answer to a new situation is right, they hold back *had* where it's wrong, and it still holds the next day."
+9. **Research and testing (3:25–3:55).** "Before building: Swan, research on Indian English, feedback and spacing studies, and AI tutors whose speech recognition hides exactly these mistakes. I ran five simulated learner personas through the app twice. They found that a correct '*the bus had already left*' was marked wrong, and that my own success message was pushing learners towards overuse, so I fixed both. Then I tested with **[name, age, mother tongue]**: I saw **[what happened]**, so I changed **[what you changed]**."

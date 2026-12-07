@@ -25,7 +25,8 @@ export function Onboarding({ desktop }: { desktop: boolean }) {
   return (
     <div class={`onboard ${desktop ? 'desk' : ''}`}>
       <div class="ob-card">
-        <div class="ob-top"><Logo /></div>
+        <div class="ob-top"><Logo />{s.cohort && <span class="goal-tag">{s.cohort}</span>}</div>
+        {s.cohort && <p class="muted">{L({ hi: `Aapke placement officer ne bheja · batch ${s.cohort}`, en: `Sent by your placement officer · batch ${s.cohort}` })}</p>}
 
         {k === 0 && <div class="ob-step">
           {/* Shown in both languages on purpose: the learner hasn't chosen yet. */}

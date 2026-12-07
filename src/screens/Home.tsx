@@ -110,7 +110,7 @@ export function Home({ desktop }: { desktop: boolean }) {
           return (
             <li class={`plan-row ${res.status}`}>
               <span class="plan-status">{res.status === 'slip' ? t({ hi: 'Suna', en: 'Found' }) : res.status === 'clean' ? <><Check size={13} /> {t({ hi: 'Sahi', en: 'Clean' })}</> : t({ hi: 'Nahi suna', en: 'Not heard' })}</span>
-              <div class="plan-text"><b>{t(meta.name)}</b><small><s>{meta.wrong}</s></small></div>
+              <div class="plan-text"><b>{t(meta.name)}</b><small>{res.status === 'clean' ? meta.right : <s>{meta.wrong}</s>}</small></div>
               {res.status !== 'clean' && <UnitCta slip={k} />}
             </li>
           );

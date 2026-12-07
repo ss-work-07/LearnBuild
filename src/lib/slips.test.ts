@@ -36,6 +36,13 @@ describe('"since" with a length of time', () => {
 describe('"had" for a single past event', () => {
   it('had joined', () => expect(detectHadOveruse('I had joined Infosys in 2022.')).toMatchObject({ wrong: 'had joined', fix: 'joined' }));
   it('had gone', () => expect(detectHadOveruse('I had gone to Goa last year.')).toMatchObject({ fix: 'went' }));
+  // Regression (simulated learner, Dec 2026): "after that" only tells events in order, so "had" there is overuse.
+  it('had in a plain sequence ("after that I had made")', () => expect(detectHadOveruse('In my internship I learned advanced Excel first and after that I had made the weekly sales report.')).toMatchObject({ wrong: 'had made', fix: 'made' }));
+  it('stays quiet when "after" introduces a past moment', () => expect(detectHadOveruse('After I had finished the report, I left.')).toBeNull());
+  it('the skills answer is listened to for overuse', () => {
+    const p = diagnose([{ q: 'mdq5', said: 'I have good Excel skills. After that I had made the weekly sales report.', probes: ['state', 'overuse'] }]);
+    expect(p.pp.status).toBe('slip');
+  });
   it('had went', () => expect(detectHadOveruse('I had went there in June')).toMatchObject({ fix: 'went' }));
   ['I joined Infosys in 2022.', 'I had to leave early.', 'When I joined, the team had already started.'].forEach(s => it(`no slip: ${s}`, () => expect(detectHadOveruse(s)).toBeNull()));
 });

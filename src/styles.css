@@ -580,7 +580,7 @@ cite { display: block; margin-top: 6px; font-style: normal; font-size: 12.5px; c
 .tpo-link { font: 600 14px/1.4 ui-monospace, Consolas, monospace; word-break: break-all; background: var(--surface-2); padding: 10px 12px; border-radius: var(--r-sm); }
 .tpo table .pill { white-space: nowrap; }
 .tpo .table-wrap { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.tpo .score .eyebrow { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .tpo .score-row { grid-template-columns: 1fr 1fr; } .tpo .score-row .score:last-child { grid-column: 1 / -1; } }
 .tpo .score .muted { font-size: 12.5px; }
 /* spaced-check review: what slipped, and the fix */
 .review { display: grid; gap: 12px; text-align: left; margin-top: 12px; }

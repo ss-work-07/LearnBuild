@@ -8,6 +8,8 @@ import { Recorder, play, buzz, prefetch } from '../lib/audio';
 import { transcribe, aiStatus, onAiStatus, AiError } from '../lib/api';
 import { putClip } from '../lib/idb';
 import { glideTo } from '../lib/scroll';
+import { topSlip } from '../lib/store';
+import { Said } from '../screens/Report';
 import { t, get, set, log } from '../lib/store';
 import { Line, Meera, Timeline } from '../components/ui';
 import type { StepProps } from './types';
@@ -178,6 +180,7 @@ export function Speak({ step, sec, act, fb, record, next, desktop }: StepProps<S
       <div class="card scene">
         <p class="scene-label">{step.probes && !step.cfg ? t({ hi: 'Kaise jawab dein', en: 'How to answer' }) : t({ hi: 'Situation', en: 'Situation' })}</p>
         <p>{t(step.prompt)}</p>
+        {sec === 'fix' && topSlip() && <Said ev={topSlip()!.ev} />}
         {!step.test && tries === 0 && step.scene && <Timeline a={step.scene[0].label} b={step.scene[1].label} ta={step.scene[0].time} tb={step.scene[1].time} compact />}
       </div>
 
@@ -187,7 +190,7 @@ export function Speak({ step, sec, act, fb, record, next, desktop }: StepProps<S
 
       {!(solved) && (typed ? (<>
         {err && <p class="err" role="alert">{err}</p>}
-        <TypeBox focus={get().inputPref === 'type'} test={!!step.test} disabled={phase === 'heard' && step.test} onSubmit={s => { setErr(''); evaluate(s, 'typed'); }} canMic={Recorder.supported() && ai !== 'off'} onMic={() => { setTyped(false, true); setErr(''); setPhase('ready'); }} />
+        <TypeBox focus={get().inputPref === 'type'} hint={step.starter} test={!!step.test} disabled={phase === 'heard' && step.test} onSubmit={s => { setErr(''); evaluate(s, 'typed'); }} canMic={Recorder.supported() && ai !== 'off'} onMic={() => { setTyped(false, true); setErr(''); setPhase('ready'); }} />
       </>) : (
         <div class="mic-zone">
           {err && <p class="err" role="alert">{err}</p>}
@@ -215,12 +218,12 @@ export function Speak({ step, sec, act, fb, record, next, desktop }: StepProps<S
   );
 }
 
-function TypeBox({ onSubmit, canMic, onMic, disabled, test, focus }: { onSubmit: (s: string) => void; canMic: boolean; onMic: () => void; disabled?: boolean; test?: boolean; focus?: boolean }) {
+function TypeBox({ onSubmit, canMic, onMic, disabled, test, focus, hint }: { onSubmit: (s: string) => void; canMic: boolean; onMic: () => void; disabled?: boolean; test?: boolean; focus?: boolean; hint?: string }) {
   const [v, setV] = useState('');
   const submit = () => { if (v.trim() && !disabled) onSubmit(v.trim()); };
   return (
     <div class="typebox">
-      <textarea class="field" rows={3} value={v} disabled={disabled} enterkeyhint="done" maxLength={300} autoFocus={focus && !disabled} placeholder={test ? t({ hi: 'Apna sentence likho', en: 'Type your sentence' }) : 'When I reached …'} onInput={e => setV((e.target as HTMLTextAreaElement).value)}
+      <textarea class="field" rows={3} value={v} disabled={disabled} enterkeyhint="done" maxLength={300} autoFocus={focus && !disabled} placeholder={!test && hint ? hint : t({ hi: 'Apna jawab likho', en: 'Type your answer' })} onInput={e => setV((e.target as HTMLTextAreaElement).value)}
         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} aria-label="Your sentence" />
       <div class="row between">
         {canMic ? <button class="link" onClick={onMic}><Mic size={16} />{t({ hi: 'Bolkar jawab do', en: 'Speak instead' })}</button> : <span />}

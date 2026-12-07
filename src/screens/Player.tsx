@@ -118,7 +118,7 @@ export function Player({ sec, desktop }: { sec: Section; desktop: boolean }) {
       {sheet && <div class="sheet-backdrop" onClick={() => setSheet(false)}>
         <div class="sheet" role="dialog" aria-label="The rule" onClick={e => e.stopPropagation()}>
           <div class="sheet-grip" />
-          <RuleCard u2={u2} />
+          <RuleCard kind={ruleKind(sec)} />
           <Btn kind="secondary" class="wide" onClick={() => setSheet(false)}>{t({ hi: 'Band karo', en: 'Close' })}</Btn>
         </div>
       </div>}
@@ -126,8 +126,21 @@ export function Player({ sec, desktop }: { sec: Section; desktop: boolean }) {
   );
 }
 
-function RuleCard({ u2 }: { u2?: boolean }) {
-  if (u2) return (
+/** The rule for what this screen practises: the quick fix shows the rule for the learner's own slip. */
+function ruleKind(sec: Section): 'pp' | 'state' | 'since' {
+  if (sec === 'fix') { const s = topSlip()?.slip; return s === 'state' ? 'state' : s === 'since' ? 'since' : 'pp'; }
+  return unitOf(sec)?.id === 2 ? 'state' : 'pp';
+}
+function RuleCard({ kind }: { kind: 'pp' | 'state' | 'since' }) {
+  if (kind === 'since') return (
+    <div class="rule-mini">
+      <p class="eyebrow">{t({ hi: 'Rule', en: 'The rule' })}</p>
+      <p class="rule-text">{t({ hi: 'Kitna time → "for". Kab se → "since".', en: 'A length of time → "for". A starting point → "since".' })}</p>
+      <p class="rule-text"><s>since 2 years</s> → <b>for 2 years</b> · <b>since 2022</b></p>
+      <p class="note">{t({ hi: 'Aur abhi tak chal raha ho toh: "I have been working here for 2 years."', en: 'Still going on? "I have been working here for 2 years."' })}</p>
+    </div>
+  );
+  if (kind === 'state') return (
     <div class="rule-mini">
       <p class="eyebrow">{t({ hi: 'Rule', en: 'The rule' })}</p>
       <p class="rule-text">{t({ hi: 'Jo aapke paas HAI ya aap JAANTE ho: -ing nahi.', en: 'Things you HAVE or KNOW: no -ing.' })}</p>
@@ -158,7 +171,7 @@ function CoachRail({ sec, step, test, p, g }: { sec: Section; step: Step; test: 
   return (
     <aside class="rail">
       {p && <WhyCard p={p} gagne={g ? `Gagné ${g.join('·')} · ${t(GAGNE_NAMES[g[0]])}` : undefined} />}
-      <div class="card"><RuleCard u2={unitOf(sec)?.id === 2} /></div>
+      <div class="card"><RuleCard kind={ruleKind(sec)} /></div>
       {step.kind === 'speak' && <div class="card coach-meera"><Meera size={40} /><p>{t({ hi: 'Sirf grammar check hota hai, accent nahi. Galti karna theek hai, do try milte hain.', en: 'Only grammar is checked, never your accent. Mistakes are fine, you get more than one try.' })}</p></div>}
       <div class="card shortcuts"><p class="eyebrow">Keyboard</p><p><kbd>1</kbd>–<kbd>4</kbd> choose · <kbd>Enter</kbd> continue</p></div>
       {sec === 'learn' && <p class="rail-foot">{t({ hi: 'Progress apne aap save hota hai.', en: 'Progress saves automatically.' })}</p>}

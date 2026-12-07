@@ -81,7 +81,7 @@ export function Report({ desktop }: { desktop: boolean }) {
         <div class="ready-head"><div><p class="eyebrow">{t({ hi: 'Interview readiness', en: 'Interview readiness' })}</p>
           <p class="big-num">{r.proven.length}<small> / {r.teachable.length} {t({ hi: 'proven', en: 'proven' })}</small></p>
           {r.found.length > r.teachable.length && <p class="muted">{t({ hi: `+${r.found.length - r.teachable.length} slip jiska unit abhi nahi bana`, en: `+${r.found.length - r.teachable.length} slip with no unit yet` })}</p>}</div>
-          <p class="muted">{t({ hi: 'Slip tabhi "proven" hai jab aap use 7 din baad bhi bolkar sahi karo. Lesson khatam karna kaafi nahi.', en: 'A slip counts as proven only when you say it right, out loud, 7 days later. Finishing the lesson is not enough.' })}</p></div>
+          <p class="muted">{t({ hi: 'Slip tabhi "proven" hai jab aap use 7 din baad bhi sahi bolo ya likho. Lesson khatam karna kaafi nahi.', en: 'A slip counts as proven only when you get it right, spoken or typed, 7 days later. Finishing the lesson is not enough.' })}</p></div>
         <Bar value={r.proven.length} total={r.teachable.length} />
       </section>}
 
@@ -94,8 +94,8 @@ export function Report({ desktop }: { desktop: boolean }) {
               <article class={`card slip ${res.status}`}>
                 <div class="slip-head">
                   <span class="slip-icon">{res.status === 'slip' ? <CircleAlert size={20} /> : res.status === 'clean' ? <Check size={20} /> : <Ear size={20} />}</span>
-                  <div><b>{t(meta.name)}</b><p class="muted"><s>{meta.wrong}</s> → {meta.right}</p>
-                    {k !== 'pp' && res.status === 'slip' && <p class="frame-note">{t({ hi: 'Indian English mein yeh common hai. Par zyaadatar interviewers doosra form expect karte hain, isliye fix karna faayde ka hai.', en: 'This is common in Indian English. Most interviewers expect the other form, so it is worth switching for interviews.' })}</p>}</div>
+                  <div><b>{t(meta.name)}</b><p class="muted">{res.status === 'clean' ? meta.right : <><s>{meta.wrong}</s> → {meta.right}</>}</p>
+                    {k !== 'pp' && res.status === 'slip' && <p class="frame-note">{t({ hi: `Indian English mein yeh common hai. Par zyaadatar interviewers "${meta.right.split(' ').slice(0, 3).join(' ')}…" jaisa sunna chahte hain, isliye interview ke liye badalna faayde ka hai.`, en: `This is common in Indian English. Most interviewers expect "${meta.right.split(' ').slice(0, 3).join(' ')}…", so it is worth switching for interviews.` })}</p>}</div>
                 </div>
                 {res.evidence.slice(0, 1).map(ev => <Said ev={ev} />)}
                 {res.status === 'unheard' && <p class="muted">{t({ hi: 'Aapke jawabon mein yeh structure aaya hi nahi, toh hum nahi keh sakte. Dobara mock interview mein try hoga.', en: 'This structure did not come up in your answers, so we cannot tell yet. The next mock interview will try again.' })}</p>}

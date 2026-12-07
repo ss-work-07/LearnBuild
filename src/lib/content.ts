@@ -289,7 +289,7 @@ export const SEC_P: Partial<Record<Section, PKey>> = { diag: 'diagnose', u2day7:
 /* ---------- DIAGNOSTIC: a 3-minute mock interview. Each answer can reveal one or two slips. ---------- */
 const diagLater = [...later, 'come', 'walk', 'run'];
 export const DIAG: Step[] = [
-  { kind: 'speak', id: 'D1', test: true, mode: 'roleplay', ask: 'mdq1', probes: ['state', 'since'], cfg: null,
+  { kind: 'speak', id: 'D1', test: true, mode: 'roleplay', ask: 'mdq1', probes: ['state', 'since', 'overuse'], cfg: null,
     prompt: { hi: '1-2 sentence mein, jaise asli interview mein. Fresher ho toh projects ya internship ke baare mein bolo.', en: 'Answer in 1–2 sentences, like a real interview. Freshers: talk about projects or internships.' } },
   { kind: 'speak', id: 'D2', test: true, mode: 'roleplay', ask: 'mdq2', probes: ['overuse'], cfg: null,
     prompt: { hi: 'Batao kab join kiya. Ek sentence.', en: 'Say when you joined. One sentence.' } },
@@ -297,13 +297,13 @@ export const DIAG: Step[] = [
     prompt: { hi: 'Aapki train 8:00 baje chali gayi. Aap 8:10 pe station pahunche. Meera ko batao.', en: 'Your train left at 8:00. You reached the station at 8:10. Tell Meera.' } },
   { kind: 'speak', id: 'D4', test: true, mode: 'roleplay', ask: 'mdq4', probes: ['since', 'state'], cfg: null,
     prompt: { hi: 'Batao kitne time se. Ek sentence.', en: 'Say how long. One sentence.' } },
-  { kind: 'speak', id: 'D5', test: true, mode: 'roleplay', ask: 'mdq5', probes: ['state'], cfg: null,
+  { kind: 'speak', id: 'D5', test: true, mode: 'roleplay', ask: 'mdq5', probes: ['state', 'overuse'], cfg: null,
     prompt: { hi: 'Do skills batao.', en: 'Name two skills.' } },
 ];
 
 /* Parallel form for re-diagnosis after a day-7 proof: same probes and difficulty, new questions (avoids practising the test). */
 export const DIAG_B: Step[] = [
-  { kind: 'speak', id: 'D1', test: true, mode: 'roleplay', ask: 'mdq1b', probes: ['state', 'since'], cfg: null,
+  { kind: 'speak', id: 'D1', test: true, mode: 'roleplay', ask: 'mdq1b', probes: ['state', 'since', 'overuse'], cfg: null,
     prompt: { hi: '1-2 sentence. Kitne time se, aur kya experience hai.', en: 'Answer in 1–2 sentences: how long, and what experience.' } },
   { kind: 'speak', id: 'D2', test: true, mode: 'roleplay', ask: 'mdq2b', probes: ['overuse'], cfg: null,
     prompt: { hi: 'Batao kab khatam hui. Ek sentence. (Abhi padh rahe ho toh 12th kab khatam ki.)', en: 'Say when you finished. One sentence. (Still studying? When you finished class 12.)' } },
@@ -311,7 +311,7 @@ export const DIAG_B: Step[] = [
     prompt: { hi: 'Call 4:00 baje shuru hui. Aapne 4:10 pe join kiya. Meera ko batao.', en: 'The call started at 4:00. You joined at 4:10. Tell Meera.' } },
   { kind: 'speak', id: 'D4', test: true, mode: 'roleplay', ask: 'mdq4b', probes: ['since', 'state'], cfg: null,
     prompt: { hi: 'Batao kitne time se. Ek sentence.', en: 'Say how long. One sentence.' } },
-  { kind: 'speak', id: 'D5', test: true, mode: 'roleplay', ask: 'mdq5b', probes: ['state'], cfg: null,
+  { kind: 'speak', id: 'D5', test: true, mode: 'roleplay', ask: 'mdq5b', probes: ['state', 'overuse'], cfg: null,
     prompt: { hi: 'Do cheezein batao jo aap company ke baare mein jaante ho.', en: 'Say two things you know about the company.' } },
 ];
 /** Model answers for the scene questions, used by the quick fix when there is no single word to swap. */
@@ -347,7 +347,7 @@ export const U2LEARN: Step[] = [
   { kind: 'rows', id: 'S4', title: { hi: 'Sahi form chuno', en: 'Choose the right form' }, intro: { hi: 'Rule yaad hai? Bina dekhe.', en: 'Remember the rule? Without looking.' }, rows: [
     { text: 'I ____ 2 years of experience.', opts: ['am having', 'have'], ans: 1, hint: { hi: 'Experience aapke paas hai: I have.', en: 'Experience is something you have: I have.' } },
     { text: 'She ____ Python.', opts: ['knows', 'is knowing'], ans: 0, hint: { hi: 'Jaanna ek state hai: she knows.', en: 'Knowing is a state: she knows.' } },
-    { text: 'We ____ a team meeting right now.', opts: ['are having', 'have'], ans: 0, hint: { hi: 'Meeting abhi chal rahi hai, toh -ing theek hai: are having.', en: 'The meeting is happening now, so -ing is right here: are having.' } },
+    { text: "We ____ lunch right now, so I'll call you back.", opts: ['are having', 'have'], ans: 0, hint: { hi: 'Lunch abhi chal raha hai (ek kaam), toh -ing theek hai: are having.', en: 'Lunch is happening now (an action), so -ing is right here: are having.' } },
     { text: 'I ____ what this role needs.', opts: ['am understanding', 'understand'], ans: 1, hint: { hi: 'Samajhna state hai: I understand.', en: 'Understanding is a state: I understand.' } },
   ] },
   { kind: 'choice', id: 'S5', stem: 'I am having three years of experience.', ask: { hi: 'Explain karo: yeh galat kyun hai?', en: 'Explain it: why is this wrong?' }, ans: 0, opts: [
@@ -446,7 +446,7 @@ export const HINT: Partial<Record<string, L>> = {
 /* "Exactly right!" body per checker, so each unit praises its own structure */
 export const OK_BODY: Record<'pp' | 'state' | 'since' | 'overuse', L> = {
   pp: { hi: 'Past moment se PEHLE ho chuka kaam: had + 3rd form. Past moment khud simple past mein.', en: 'Finished before the past moment: had + 3rd form. The past moment itself stays simple past.' },
-  state: { hi: 'Experience aur skills ke liye simple form: "I have", "I know". Bilkul interviewer jaisa.', en: 'Experience and skills take the simple form: "I have", "I know". Just what interviewers expect.' },
+  state: { hi: 'Experience aur skills ke liye simple form: "I have", "I know". Bilkul waise jaise interviewer sunna chahte hain.', en: 'Experience and skills take the simple form: "I have", "I know". Just what interviewers expect.' },
   since: { hi: 'Kitna time → "for", kab se → "since". Sahi.', en: 'A length of time takes "for"; a starting point takes "since".' },
   overuse: { hi: 'Ek hi past event: simple past. "had" ki zaroorat nahi.', en: 'One past event: simple past, no "had" needed.' },
 };

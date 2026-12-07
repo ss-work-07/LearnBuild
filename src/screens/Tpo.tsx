@@ -26,7 +26,8 @@ export function parseCodes(text: string): Row[] {
 }
 const load = (): Row[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
 /** Ready = every slip we can teach is proven a week later (a student with no slips is ready). */
-const proven = (r: Row) => SLIP_IDS.every(k => r.s[k]?.[0] !== 's' || r.s[k]?.[1] === 'p' || r.s[k]?.[1] === '-');
+/** Ready = every slip heard is proven a week later. A slip with no unit yet is still open, so the student is not ready. */
+const proven = (r: Row) => SLIP_IDS.every(k => r.s[k]?.[0] !== 's' || r.s[k]?.[1] === 'p');
 
 export function Tpo({ desktop }: { desktop: boolean }) {
   const [rows, setRows] = useState<Row[]>(load());
@@ -74,7 +75,7 @@ export function Tpo({ desktop }: { desktop: boolean }) {
       {n > 0 && <>
         <section class="score-row">
           <div class="card score"><p class="eyebrow">Students</p><p class="big-num">{n}</p></div>
-          <div class="card score accent"><p class="eyebrow">Ready</p><p class="big-num">{pct(proven)}<small>%</small></p><p class="muted">every slip proven a week later</p></div>
+          <div class="card score accent"><p class="eyebrow">Ready</p><p class="big-num">{pct(proven)}<small>%</small></p><p class="muted">every slip heard, proven a week later</p></div>
           <div class="card score"><p class="eyebrow">Started fixing</p><p class="big-num">{pct(r => SLIP_IDS.some(k => r.s[k]?.[0] === 's' && 'sfp'.includes(r.s[k]?.[1])))}<small>%</small></p></div>
         </section>
         <section class="card">

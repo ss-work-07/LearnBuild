@@ -233,7 +233,7 @@ export function Teach({ step, act, next }: StepProps<Of<'teach'>>) {
         <div class="pair"><p class="l1">Bus ja <b>chuki thi</b>.</p><Line id="b1" /></div>
         <div class="pair"><p class="l1">Interview shuru ho <b>chuka tha</b>.</p><Line id="b2" /></div>
       </div>
-      <div class="callout warn"><p><b>Dhyaan do:</b> "Main Goa gaya <b>tha</b>" ka matlab "had gone" nahi hai. Woh bas simple past hai:</p><Line id="d1" /><p>"had" tabhi, jab matlab ho <b>"pehle hi ho chuka tha"</b>.</p></div>
+      <div class="callout warn"><p><b>Dhyaan do:</b> "Main Goa gaya/gayi <b>tha</b>" ka matlab "had gone" nahi hai. Woh bas simple past hai:</p><Line id="d1" /><p>"had" tabhi, jab matlab ho <b>"pehle hi ho chuka tha"</b>.</p></div>
     </div>
   ) : (
     <div>
@@ -286,7 +286,8 @@ export function Build({ step, act, fb, record, next }: StepProps<Of<'build'>>) {
     const n = tries + 1; setTries(n);
     if ([step.target, ...step.alt].includes(s)) { setDone(true); buzz('ok'); record({ a: s, ok: n === 1, tries: n }); fb({ kind: 'ok', title: t(MSG.ok.t), body: t({ hi: 'HR ne CV pehle hi padh liya tha, Rahul baad mein baitha.', en: 'The HR manager read the CV first; Rahul sat down later.' }) }); return; }
     buzz('bad');
-    const why = pick.some(k => step.tiles[k] === 'has') ? t(MSG.has.m) : t({ hi: 'Order dobara dekho. "When Rahul sat down" se shuru karo, phir batao kya ho chuka tha.', en: 'Check the order. Start with "When Rahul sat down", then say what was already done.' });
+    const hadOnLater = / had (already )?sat down/.test(' ' + s);
+    const why = pick.some(k => step.tiles[k] === 'has') ? t(MSG.has.m) : hadOnLater ? t({ hi: '"had" kis kaam pe hai? Rahul baad mein baitha. "had" sirf us kaam pe jo pehle ho chuka tha.', en: 'Which action has "had"? Rahul sat down later. "had" goes only on what was already done.' }) : t({ hi: 'Order dobara dekho. "When Rahul sat down" se shuru karo, phir batao kya ho chuka tha.', en: 'Check the order. Start with "When Rahul sat down", then say what was already done.' });
     if (n >= 3) { setDone(true); record({ a: s, ok: false, tries: n }); fb({ kind: 'bad', title: t({ hi: 'Koi baat nahi', en: 'No problem' }), body: `${t({ hi: 'Sahi sentence:', en: 'Correct sentence:' })} ${fmt(step.target)}` }); }
     else fb({ kind: 'bad', title: t({ hi: 'Almost! Ek baar aur', en: 'Almost! Try once more' }), body: why });
   };
@@ -356,7 +357,8 @@ export function Conf({ step, act, next }: StepProps<Of<'conf'>>) {
 export function Intro({ step, act, next }: StepProps<Of<'intro'>>) {
   useEffect(() => { act({ label: t({ hi: 'Shuru karte hain', en: "Let's start" }), onClick: next }); }, []);
   const u = UNITS.find(x => x.id === step.unit)!;
-  const fromDiag = profile()?.[u.slip]?.evidence.find(e => e.hit || e.verdict);
+  const pr = profile()?.[u.slip];
+  const fromDiag = pr?.status === 'slip' ? pr.evidence.find(e => e.hit || e.verdict) : undefined;
   // Without the mock interview, Unit 1's hook is the learner's own spoken pre-test answer (Gagné event 1).
   const preAns = step.unit === 1 ? get().ans['pre:P1'] : undefined;
   const preStep = step.unit === 1 ? steps('pre').find(x => x.id === 'P1') as Extract<Step, { kind: 'speak' }> | undefined : undefined;

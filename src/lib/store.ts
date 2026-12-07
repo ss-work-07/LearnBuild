@@ -150,7 +150,7 @@ export function readiness() {
   const teachable = found.filter(k => SLIPS[k].unit);
   const proven = teachable.filter(k => unitState(SLIPS[k].unit!) === 'proven');
   const fixed = teachable.filter(k => ['fixed', 'proven'].includes(unitState(SLIPS[k].unit!)));
-  return { p, found, teachable, fixed, proven, ready: teachable.length > 0 ? proven.length === teachable.length : found.length === 0 };
+  return { p, found, teachable, fixed, proven, ready: proven.length === found.length };
 }
 /** The slip to fix first: the first one found, preferring slips we have a unit for. */
 export function topSlip(): { slip: SlipId; ev: SlipResult['evidence'][number] } | null {
