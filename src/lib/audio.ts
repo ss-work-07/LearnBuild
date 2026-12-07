@@ -50,7 +50,7 @@ export async function prefetch(ids: string[]) {
 }
 
 /* ---------- Speaking: record, then convert to 16 kHz mono WAV for Gemini ---------- */
-export interface Recording { blob: Blob; wav64: string; ms: number }
+export interface Recording { blob: Blob; wav64: string; ms: number; voicedMs: number }
 export class Recorder {
   private rec?: MediaRecorder; private chunks: Blob[] = []; private stream?: MediaStream;
   private ctx?: AudioContext; private an?: AnalyserNode; private t0 = 0; private timer?: number;
@@ -85,12 +85,13 @@ export class Recorder {
     this.stream?.getTracks().forEach(t => t.stop());
     this.an = undefined; this.ctx?.close();
     const blob = new Blob(this.chunks, { type: rec.mimeType || 'audio/webm' });
-    return { blob, wav64: await toWav64(blob), ms: Date.now() - this.t0 };
+    const { b64, voicedMs } = await toWav64(blob);
+    return { blob, wav64: b64, ms: Date.now() - this.t0, voicedMs };
   }
   cancel() { clearTimeout(this.timer); try { this.rec?.stop(); } catch { /* already stopped */ } this.stream?.getTracks().forEach(t => t.stop()); this.an = undefined; this.ctx?.close(); }
 }
 
-async function toWav64(blob: Blob): Promise<string> {
+async function toWav64(blob: Blob): Promise<{ b64: string; voicedMs: number }> {
   const ac = new AudioContext();
   const src = await ac.decodeAudioData(await blob.arrayBuffer());
   ac.close();
@@ -103,6 +104,7 @@ async function toWav64(blob: Blob): Promise<string> {
   while (a < b && Math.abs(full[a]) < th) a++;
   while (b > a && Math.abs(full[b]) < th) b--;
   const pcm = full.subarray(Math.max(0, a - rate / 4), Math.min(full.length, b + rate / 4));
+  let voiced = 0; for (let i = a; i <= b; i++) if (Math.abs(full[i]) >= th) voiced++;   // samples with some sound in them
   const out = new DataView(new ArrayBuffer(44 + pcm.length * 2));
   const w = (o: number, s: string) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF'); out.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
@@ -112,7 +114,7 @@ async function toWav64(blob: Blob): Promise<string> {
   for (let i = 0; i < pcm.length; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 0x7fff, true);
   const bytes = new Uint8Array(out.buffer); let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
+  return { b64: btoa(bin), voicedMs: voiced / rate * 1000 };
 }
 
 export function buzz(kind: 'ok' | 'bad') { try { navigator.vibrate?.(kind === 'ok' ? 15 : [30, 40, 30]); } catch { /* unsupported */ } }

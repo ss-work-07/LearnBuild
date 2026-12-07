@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Lang, Section, Step } from './content';
-import { FORMS, LEARN, SPEAK, DAY2, DAY3, DAY7, LEARN_SKILL, REPAIR, DIAG, DIAG_B, U2LEARN, U2SPEAK, U2POST, U2DAY2, U2DAY7, UNITS, SLIPS, LINES, FIX_MODEL } from './content';
+import { FORMS, LEARN, SPEAK, DAY2, DAY3, DAY7, LEARN_SKILL, REPAIR, DIAG, DIAG_B, U2LEARN, U2SPEAK, U2POST, U2DAY2, U2DAY7, UNITS, SLIPS, LINES, FIX_MODEL, ALL_STAGES } from './content';
 import { diagnose, type SlipId, type SlipResult, type CheckKind } from './slips';
 
 export interface Answer { a: string; ok: boolean; score?: number; code?: string | null; ms: number; src?: 'gemini' | 'typed' | 'none'; tries?: number }
@@ -9,6 +9,7 @@ export interface State {
   onboarded: boolean;
   lang: Lang;
   mic: 'yes' | 'no' | null;
+  inputPref?: 'type' | 'mic';           // last choice between speaking and typing, kept across steps
   form: 'A' | 'B';                     // which form is the pre-test (counterbalanced)
   pos: Partial<Record<Section, number>>;
   done: Partial<Record<Section, number>>; // finished-at timestamps
@@ -93,12 +94,21 @@ export function missedSkills(): ('M' | 'F' | 'D')[] {
   return (['M', 'F', 'D'] as const).filter(k => miss.has(k));
 }
 export const ORDER: Section[] = ['pre', 'learn', 'speak', 'post', 'day2', 'day3', 'day7'];
-export const ROUTABLE: Section[] = ['diag', ...UNITS.flatMap(u => u.sections)];
+export const ROUTABLE: Section[] = ['diag', 'fix', ...UNITS.flatMap(u => u.sections)];
 export const unitOf = (sec: Section) => UNITS.find(u => u.sections.includes(sec)) ?? null;
 export const DAY_MS = 20 * 3600e3;
 /** Expanding intervals after the final check: ~1 day, ~3 days, ~7 days (each gap counted from the previous check). */
 const GAP: Partial<Record<Section, [Section, number]>> = { day2: ['post', DAY_MS], day3: ['day2', 44 * 3600e3], day7: ['day3', 92 * 3600e3], u2day2: ['u2post', 44 * 3600e3], u2day7: ['u2post', 164 * 3600e3] };
-export function dueAt(sec: Section): number | null { const g = GAP[sec]; return g && S.done[g[0]] ? S.done[g[0]]! + g[1] : null; }
+/** A spaced check opens at the start of the calendar day its gap ends on, and never on the same day as the previous step.
+ *  Day-level, so "tomorrow" in a reminder and the time the check opens always agree. */
+export function dueFrom(prev: number, gapMs: number): number {
+  const day = (n: number) => { const d = new Date(n); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const nextDay = new Date(day(prev)); nextDay.setDate(nextDay.getDate() + 1);
+  return Math.max(day(prev + gapMs), nextDay.getTime());
+}
+export function dueAt(sec: Section): number | null { const g = GAP[sec]; return g && S.done[g[0]] ? dueFrom(S.done[g[0]]!, g[1]) : null; }
+/** Minutes to finish a unit now (the spaced checks come later and are 1 minute each). */
+export const unitMins = (id: 1 | 2) => unitSections(id).filter(k => !GAP[k]).reduce((n, k) => n + (ALL_STAGES.find(x => x.key === k)?.mins || 0), 0);
 export function unlocked(sec: Section): boolean {
   if (sec === 'diag') return true;
   if (sec === 'fix') return !!S.done.diag;

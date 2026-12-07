@@ -1,4 +1,4 @@
-import { log, get, dueAt } from './store';
+import { log, get, dueAt, dueFrom } from './store';
 export const go = (path: string) => { location.hash = '#' + path; };
 
 /* Install-as-app prompt (Android Chrome). Captured once at startup. */
@@ -32,7 +32,7 @@ const CRLF = String.fromCharCode(13, 10);
 export function downloadPlan() {
   const S = get(); const gaps: [string, number][] = [['day2', 20], ['day3', 44], ['day7', 92]];
   let prev = S.done.post || Date.now(); const ev: { at: number; name: string }[] = [];
-  gaps.forEach(([k, h]) => { const done = S.done[k as 'day2']; if (done) { prev = done; return; } const at = dueAt(k as 'day2') ?? prev + h * 3600e3; ev.push({ at, name: k }); prev = at; });
+  gaps.forEach(([k, h]) => { const done = S.done[k as 'day2']; if (done) { prev = done; return; } const at = dueAt(k as 'day2') ?? dueFrom(prev, h * 3600e3); ev.push({ at, name: k }); prev = at; });
   const z = (n: number) => new Date(n).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const url = `${location.origin}/#/learn/`;
   const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Chuka//EN', ...ev.flatMap(e => ['BEGIN:VEVENT', `UID:chuka-${e.name}-${e.at}@chuka`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(e.at)}`, `DTEND:${z(e.at + 5 * 60e3)}`,
@@ -48,7 +48,7 @@ export function reminderSlots(unit: 1 | 2, hour: number): { sec: string; at: num
   const S = get(); let prev = S.done[UNIT_ANCHOR[unit] as 'post'] || Date.now(); const out: { sec: string; at: number }[] = [];
   UNIT_GAPS[unit].filter(([k]) => S.preview || (k !== 'day3' && k !== 'day7')).forEach(([k, h]) => {
     const done = S.done[k as 'day2']; if (done) { if (unit === 1) prev = done; return; }
-    const due = dueAt(k as 'day2') ?? (unit === 1 ? prev : (S.done.u2post || Date.now())) + h * 3600e3;
+    const due = dueAt(k as 'day2') ?? dueFrom(unit === 1 ? prev : (S.done.u2post || Date.now()), h * 3600e3);
     const d = new Date(due); d.setHours(hour, 0, 0, 0); if (d.getTime() < due) d.setDate(d.getDate() + 1);
     out.push({ sec: k, at: d.getTime() }); if (unit === 1) prev = due;
   });

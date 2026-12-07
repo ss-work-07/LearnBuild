@@ -21,7 +21,7 @@ Preact + Vite + TypeScript. About 41 KB gzipped JS+CSS, system fonts, no images 
 npm install
 copy .env.example .env      # add GEMINI_API_KEY to enable speaking checks (optional)
 npm run dev                 # http://localhost:5173 (also on your phone over Wi-Fi via the Network URL)
-npm test                    # 60 checker + slip-detector tests
+npm test                    # 112 checker + slip-detector tests
 ```
 Without a key, the app runs fully. Speaking steps switch to typing and say so.
 
@@ -31,7 +31,7 @@ Without a key, the app runs fully. Speaking steps switch to typing and say so.
 | Where | What | Why |
 |---|---|---|
 | `api/transcribe.ts` | Learner's recorded audio → **verbatim** transcript (+ a suggested fix and a short tip) | Browser speech-to-text silently "corrects" grammar ("had went" → "had gone"), hiding the exact error we teach |
-| `scripts/gen-audio.mjs` | Gemini TTS for all 24 lesson lines, generated **once** (until you run it, the phone's own voice reads them, with Meera at a higher pitch) | No per-learner cost, instant playback, can't exhaust the free quota |
+| `scripts/gen-audio.mjs` | Gemini TTS for all 50 lesson lines, generated **once** (any line without a file is read by the phone's own voice, with Meera at a higher pitch) | No per-learner cost, instant playback, can't exhaust the free quota |
 
 The app's own checker (`src/lib/checker.ts`) is the **only** source of scores and verdicts. A Gemini suggestion is shown only if the checker agrees it's correct.
 

@@ -13,6 +13,10 @@ export function Onboarding({ desktop }: { desktop: boolean }) {
   const finish = (mic: 'yes' | 'no' | null) => { set(x => { x.onboarded = true; if (mic) x.mic = mic; }); log('onboarded', { mic, lang: s.lang }); go(s.preview ? '/learn/diag' : '/learn/pre'); };
   const suggested = deviceLang();
   const sure = hindiPhone() || otherIndianPhone(); // only label it "suggested" when the phone language actually told us something
+  // Until the learner picks (or the phone told us), the rest of this screen is in English: everyone can read it,
+  // while Hinglish is unreadable for a Tamil or Malayalam speaker (seen in testing).
+  const [picked, setPicked] = useState(false);
+  const L = (o: { hi: string; en: string }) => (picked || sure ? t(o) : o.en);
   const LANGS = [
     { id: 'hi' as const, name: 'Hinglish', note: 'Hindi + English, Roman script mein', sample: '"had" ka matlab: kisi past moment se pehle ho chuka tha.' },
     { id: 'en' as const, name: 'English', note: 'Simple English explanations', sample: '"had" means: already done before a past moment.' },
@@ -30,7 +34,7 @@ export function Onboarding({ desktop }: { desktop: boolean }) {
           <div class="choice-cards" role="radiogroup" aria-label="Explanation language">
             {LANGS.map(l => (
               <button role="radio" aria-checked={s.lang === l.id} class={`choice-card ${s.lang === l.id ? 'on' : ''}`}
-                onClick={() => { set(x => { x.lang = l.id; }); log('lang_pick', { lang: l.id, suggested }); }}>
+                onClick={() => { setPicked(true); set(x => { x.lang = l.id; }); log('lang_pick', { lang: l.id, suggested }); }}>
                 <span class="cc-head"><b>{l.name}</b>{sure && l.id === suggested && <small class="cc-tag">Suggested for your phone</small>}{s.lang === l.id && <Check size={18} />}</span>
                 <span>{l.note}</span>
                 <span class="cc-sample">{l.sample}</span>
@@ -39,11 +43,11 @@ export function Onboarding({ desktop }: { desktop: boolean }) {
           </div>
           <p class="muted">Lessons, Meera and all practice sentences are always in English. This only changes the explanations. You can switch anytime. More Indian languages are coming.</p>
           <ul class="ticks">
-            <li>{s.preview ? t({ hi: 'Pehle 3-minute mock interview. Sign-up nahi.', en: 'First, a 3-minute mock interview. No sign-up.' }) : t({ hi: 'Ek short lesson: past perfect. Pehle 4-minute quick check, koi marks nahi.', en: 'One short lesson: the past perfect. First a 4-minute quick check, no marks.' })}</li>
-            <li>{t({ hi: 'Sirf grammar sunte hain, accent kabhi nahi.', en: 'We only listen for grammar, never your accent.' })}</li>
-            <li><ShieldCheck size={16} /> {t({ hi: 'Recordings sirf aapke phone pe. Transcription ke liye ek baar Gemini ko jaati hain, hamare server pe save nahi.', en: 'Recordings stay on your phone. They go to Gemini once to be transcribed and are not stored on our server.' })}</li>
+            <li>{s.preview ? L({ hi: 'Pehle 3-minute mock interview. Sign-up nahi.', en: 'First, a 3-minute mock interview. No sign-up.' }) : L({ hi: 'Ek short lesson: past perfect. Pehle 4-minute quick check, koi marks nahi.', en: 'One short lesson: the past perfect. First a 4-minute quick check, no marks.' })}</li>
+            <li>{L({ hi: 'Sirf grammar sunte hain, accent kabhi nahi.', en: 'We only listen for grammar, never your accent.' })}</li>
+            <li><ShieldCheck size={16} /> {L({ hi: 'Recordings aapke phone pe rehti hain. Sirf transcription ke liye Gemini ko jaati hain, hamare server pe save nahi.', en: 'Your recordings are kept on your phone. A copy goes to Gemini only to be transcribed, and we never store it.' })}</li>
           </ul>
-          <Btn class="wide" onClick={() => { log('lang_confirm', { lang: s.lang, suggested, changed: s.lang !== suggested }); finish(null); }}><Mic size={18} />{s.preview ? (s.lang === 'hi' ? 'Mock interview shuru karo' : 'Start the mock interview') : (s.lang === 'hi' ? 'Shuru karo' : 'Start')}<ChevronRight size={18} /></Btn>
+          <Btn class="wide" onClick={() => { log('lang_confirm', { lang: s.lang, suggested, changed: s.lang !== suggested }); finish(null); }}><Mic size={18} />{s.preview ? L({ hi: 'Mock interview shuru karo', en: 'Start the mock interview' }) : L({ hi: 'Shuru karo', en: 'Start' })}<ChevronRight size={18} /></Btn>
         </div>}
 
       </div>

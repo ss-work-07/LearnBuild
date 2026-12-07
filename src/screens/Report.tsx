@@ -1,8 +1,8 @@
 import { useState } from 'preact/hooks';
 import { ChevronRight, Check, CircleAlert, Ear, Send, Share2, RotateCcw, Lock, Mic } from 'lucide-preact';
-import { SLIPS, MSG, LINES, plain } from '../lib/content';
+import { SLIPS, MSG, LINES, FIX_MODEL, plain } from '../lib/content';
 import type { SlipId, Evidence } from '../lib/slips';
-import { useStore, set, t, log, readiness, unitState, nextSection, dueAt, reportCode, topSlip } from '../lib/store';
+import { useStore, set, t, log, readiness, unitState, nextSection, dueAt, reportCode, topSlip, unitMins, get } from '../lib/store';
 import { go, shareDiagnostic, sendReport } from '../lib/nav';
 import { Btn, Bar } from '../components/ui';
 
@@ -18,7 +18,10 @@ export function Said({ ev }: { ev: Evidence }) {
         const inHit = h && i >= h.at && i < h.at + h.len, last = h && i === h.at + h.len - 1;
         return <span key={i}><span class={inHit ? 'w-bad' : ''}>{x}</span>{last && <em class="w-fix"> → {h!.fix}</em>}{i < w.length - 1 ? ' ' : ''}</span>;
       })}”</p>
-      {!h && ev.verdict && ev.verdict.code !== 'ok' && ev.verdict.code !== 'nolater' && <p class="said-why">{t(MSG[ev.verdict.code].t)}</p>}
+      {!h && ev.verdict && ev.verdict.code !== 'ok' && ev.verdict.code !== 'nolater' && <>
+        <p class="said-why">{t(MSG[ev.verdict.code].t)}</p>
+        {FIX_MODEL[ev.q] && <p class="said-fix">{t({ hi: 'Aise bolo:', en: 'Say it like this:' })} <b>{FIX_MODEL[ev.q]}</b></p>}
+      </>}
     </div>
   );
 }
@@ -27,11 +30,19 @@ const fmtIn = (ms: number) => { const d = Math.ceil(ms / 864e5); return d <= 1 ?
 
 export function UnitCta({ slip }: { slip: SlipId }) {
   const u = SLIPS[slip].unit;
-  if (!u) return <Btn kind="secondary" class="sm" onClick={() => { log('unit_demand', { slip }); set(x => { x.events.push({ k: 'unit_vote', id: slip, at: Date.now() }); }); }}><Lock size={15} />{t({ hi: 'Unit abhi nahi bana. Mujhe chahiye', en: 'Not built yet. I need this' })}</Btn>;
+  if (!u) {
+    const voted = get().events.some(e => e.k === 'unit_vote' && e.id === slip);
+    if (voted) return <span class="pill neutral"><Check size={14} /> {t({ hi: 'Note kar liya. Demand se agla unit tay hota hai', en: 'Noted. Demand decides the next unit' })}</span>;
+    return <Btn kind="secondary" class="sm" onClick={() => { log('unit_demand', { slip }); set(x => { x.events.push({ k: 'unit_vote', id: slip, at: Date.now() }); }); }}><Lock size={15} />{t({ hi: 'Unit abhi nahi bana. Mujhe chahiye', en: 'Not built yet. I need this' })}</Btn>;
+  }
   const st = unitState(u), nx = nextSection(u);
   if (st === 'proven') return <span class="pill ok"><Check size={14} /> {t({ hi: 'Proven: 7 din baad bhi sahi', en: 'Proven: still right a week later' })}</span>;
-  if (!nx) { const due = dueAt(u === 1 ? 'day7' : 'u2day7'); return <span class="pill neutral">{t({ hi: 'Fixed · proof', en: 'Fixed · proof' })} {due ? fmtIn(due - Date.now()) : ''}</span>; }
-  return <Btn class="sm" onClick={() => go(`/unit/${u}`)}>{st === 'none' ? t({ hi: `Fix karo · ${u === 1 ? 16 : 10} min`, en: `Fix it · ${u === 1 ? 16 : 10} min` }) : st === 'fixed' ? t({ hi: 'Proof check', en: 'Proof check' }) : t({ hi: 'Jaari rakho', en: 'Continue' })}<ChevronRight size={16} /></Btn>;
+  if (!nx) {
+    // Waiting for a spaced check: say which one and when, and only call it "fixed" when the final check proved it.
+    const due = (u === 1 ? ['day2', 'day3', 'day7'] : ['u2day2', 'u2day7']).filter(k => !get().done[k as 'day2']).map(k => dueAt(k as 'day2')).find(Boolean);
+    return <span class="pill neutral">{st === 'fixed' ? t({ hi: 'Fixed · agla check', en: 'Fixed · next check' }) : t({ hi: 'Agla check', en: 'Next check' })} {due ? fmtIn(due - Date.now()) : ''}</span>;
+  }
+  return <Btn class="sm" onClick={() => go(`/unit/${u}`)}>{st === 'none' ? t({ hi: `Fix karo · ${unitMins(u)} min`, en: `Fix it · ${unitMins(u)} min` }) : st === 'fixed' ? t({ hi: 'Proof check', en: 'Proof check' }) : t({ hi: 'Jaari rakho', en: 'Continue' })}<ChevronRight size={16} /></Btn>;
 }
 
 export function Report({ desktop }: { desktop: boolean }) {
@@ -49,12 +60,15 @@ export function Report({ desktop }: { desktop: boolean }) {
     [t({ hi: 'Inka mauka nahi aaya', en: 'Not heard in your answers' }), ORDER.filter(k => r.p[k].status === 'unheard')],
   ];
   const n = r.found.length;
+  // The 30-second quick fix is only offered while its slip's unit hasn't fixed it yet.
+  const top = topSlip(), topUnit = top && SLIPS[top.slip].unit;
+  const quick = !!top && !s.done.fix && !(topUnit && ['fixed', 'proven'].includes(unitState(topUnit)));
   return (
     <div class={`page report ${desktop ? 'desk' : ''}`}>
       <header class="page-head"><div><p class="eyebrow">{t({ hi: 'Mock interview report', en: 'Mock interview report' })}</p>
         <h1 class="page-title">{n === 0 ? t({ hi: 'In 5 jawabon mein koi slip nahi. Badhiya!', en: 'No slips in these 5 answers. Nice!' }) : t({ hi: `Humne ${n} aisi galti${n > 1 ? 'yan' : ''} suni jo interviewer notice karte hain`, en: `We heard ${n} slip${n > 1 ? 's' : ''} interviewers notice` })}</h1></div></header>
 
-      {topSlip() && !s.done.fix && <section class="card quickfix">
+      {quick && <section class="card quickfix">
         <p class="eyebrow"><Mic size={14} /> {t({ hi: 'Abhi, 30 second', en: 'Right now, 30 seconds' })}</p>
         <h2>{t({ hi: 'Apna jawab phir se bolo, is baar sahi', en: 'Say your answer again, fixed this time' })}</h2>
         <Said ev={topSlip()!.ev} />
@@ -64,7 +78,8 @@ export function Report({ desktop }: { desktop: boolean }) {
 
       {r.teachable.length > 0 && <section class="card readiness">
         <div class="ready-head"><div><p class="eyebrow">{t({ hi: 'Interview readiness', en: 'Interview readiness' })}</p>
-          <p class="big-num">{r.proven.length}<small> / {r.teachable.length} {t({ hi: 'proven', en: 'proven' })}</small></p></div>
+          <p class="big-num">{r.proven.length}<small> / {r.teachable.length} {t({ hi: 'proven', en: 'proven' })}</small></p>
+          {r.found.length > r.teachable.length && <p class="muted">{t({ hi: `+${r.found.length - r.teachable.length} slip jiska unit abhi nahi bana`, en: `+${r.found.length - r.teachable.length} slip with no unit yet` })}</p>}</div>
           <p class="muted">{t({ hi: 'Slip tabhi "proven" hai jab aap use 7 din baad bhi bolkar sahi karo. Lesson khatam karna kaafi nahi.', en: 'A slip counts as proven only when you say it right, out loud, 7 days later. Finishing the lesson is not enough.' })}</p></div>
         <Bar value={r.proven.length} total={r.teachable.length} />
       </section>}

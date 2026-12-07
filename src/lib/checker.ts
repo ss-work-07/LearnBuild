@@ -3,9 +3,11 @@
 // It is the single source of truth for scores and verdicts. AI output (transcripts,
 // suggested corrections) is passed THROUGH this checker before a learner sees it.
 
-export type Code = 'ok' | 'form' | 'nohad' | 'order' | 'both' | 'has' | 'nolater' | 'short' | 'state' | 'nohave' | 'since' | 'nosince' | 'overuse';
+export type Code = 'ok' | 'form' | 'nohad' | 'order' | 'both' | 'has' | 'nolater' | 'short' | 'state' | 'nohave' | 'since' | 'nosince' | 'overuse' | 'scene';
 export interface Verdict { code: Code; v?: string; fix?: string; score: number /* 0-3 rubric */; at?: number; len?: number /* word span of the slip, for underlining */ }
-export interface SceneCfg { first: string[]; later: string[] }
+/** first: verbs of the earlier action; later: verbs of the past moment.
+ *  about: word stems from the scene (scored checks only). An answer with none of them is about a different situation. */
+export interface SceneCfg { first: string[]; later: string[]; about?: string[] }
 
 const IRR = 'be was been|go went gone|eat ate eaten|see saw seen|come came come|take took taken|write wrote written|give gave given|begin began begun|drink drank drunk|run ran run|speak spoke spoken|break broke broken|forget forgot forgotten|choose chose chosen|do did done|fall fell fallen|get got got|leave left left|buy bought bought|bring brought brought|catch caught caught|teach taught taught|think thought thought|find found found|lose lost lost|make made made|pay paid paid|say said said|send sent sent|sleep slept slept|spend spent spent|tell told told|meet met met|sell sold sold|sit sat sat|stand stood stood|win won won|hear heard heard|keep kept kept|feel felt felt|put put put|cut cut cut|shut shut shut|read read read|become became become|drive drove driven|ride rode ridden|wake woke woken|fly flew flown|grow grew grown|know knew known|throw threw thrown|wear wore worn|steal stole stolen|hide hid hidden|ring rang rung|sing sang sung|swim swam swum|lead led led|build built built|hold held held|understand understood understood|show showed shown'
   .split('|').map(x => x.split(' ') as [string, string, string]);
@@ -24,8 +26,11 @@ const BASE = new Map(IRR.filter(f => f[0] !== f[2]).map(f => [f[0], f[2]]));   /
 'start finish close reach arrive open call end stop die cook miss decide move happen wait play watch work clean complete board depart pass reply book order join land rain log train expire check change plan'
   .split(' ').forEach(b => { if (!BASE.has(b)) BASE.set(b, reg(b)); });
 BASE.delete('be'); // "had be" is too rare to coach; avoid false hits on "had been"
+// Irregular verbs given a regular ending: "had payed", "had goed", "had eated" -> the real 3rd form.
+const WRONG_REG = new Map(IRR.filter(f => reg(f[0]) !== f[2] && reg(f[0]) !== f[1]).map(f => [reg(f[0]), f[2]]));
+['payed', 'layed', 'sayed'].forEach((w, i) => WRONG_REG.set(w, ['paid', 'laid', 'said'][i]));
 
-const isV3 = (w: string) => V3.has(w) || (/ed$/.test(w) && w.length > 3);
+const isV3 = (w: string) => !WRONG_REG.has(w) && (V3.has(w) || (/ed$/.test(w) && w.length > 3));
 const isPast = (w: string) => (V2.has(w) && w !== 'had') || (/ed$/.test(w) && w.length > 3);
 const SKIP = new Set(['already', 'just', 'not', 'never', 'all', 'also', 'completely', 'fully', 'even', 'only']);
 
@@ -42,6 +47,10 @@ export function normalize(s: string): string[] {
 export function analyze(text: string, cfg?: SceneCfg | null): Verdict {
   const w = normalize(text);
   if (w.length < 3) return { code: 'short', score: 0 };
+  // An answer about a different situation can't show the scene's order (scored checks only).
+  if (cfg?.about?.length && !w.some(x => cfg.about!.some(a => x.startsWith(a)))) return { code: 'scene', score: 0 };
+  // The scene decides: a verb named as the earlier action is never also "the past moment" (e.g. "leave" in "the bus had left").
+  const later = cfg ? cfg.later.filter(b => !cfg.first.includes(b)) : [];
   let first = false, laterHad = false, generic = false, hads = 0;
   let form: { v: string; fix: string } | null = null;
   w.forEach((x, i) => {
@@ -50,14 +59,15 @@ export function analyze(text: string, cfg?: SceneCfg | null): Verdict {
     let j = i + 1; while (SKIP.has(w[j])) j++;
     const v = w[j] || '';
     if (BADP.has(v)) { form = form || { v, fix: BADP.get(v)! }; return; }
+    if (WRONG_REG.has(v)) { form = form || { v, fix: WRONG_REG.get(v)! }; return; }
     if (BASE.has(v)) { form = form || { v, fix: BASE.get(v)! }; return; }
-    if (cfg && cfg.later.some(b => forms(b).includes(v))) { laterHad = true; return; }
     if (cfg && cfg.first.some(b => forms(b)[2] === v)) { first = true; return; }
+    if (cfg && later.some(b => forms(b).includes(v))) { laterHad = true; return; }
     if (isV3(v)) generic = true;
   });
   const prevOk = (i: number) => w[i - 1] !== 'had' && !SKIP.has(w[i - 1]);
   const hasLater = cfg
-    ? w.some((x, i) => prevOk(i) && cfg.later.some(b => forms(b)[1] === x))
+    ? w.some((x, i) => prevOk(i) && later.some(b => forms(b)[1] === x))
     : w.some((x, i) => prevOk(i) && isPast(x));
   const hasPP = /\b(has|have)\s+(already\s+)?[a-z]+(ed|en|one|ft|ne|ht|wn)\b/.test(w.join(' '));
 
@@ -75,9 +85,11 @@ export function analyze(text: string, cfg?: SceneCfg | null): Verdict {
 }
 
 /** Check a gap-fill answer against accepted answers, with a diagnosis when wrong. */
-export function checkBlank(input: string, accept: string[]): Verdict {
+export function checkBlank(input: string, accept: string[], verb?: string): Verdict {
   const n = normalize(input).join(' ');
   if (accept.some(a => n === a || (' ' + n + ' ').includes(' ' + a + ' '))) return { code: 'ok', score: 3 };
+  // "had answer": we know the verb, so name its 3rd form even when it isn't in our irregular list.
+  if (verb && new RegExp(`\\bhad (already )?${verb}\\b`).test(n)) return { code: 'form', v: verb, fix: forms(verb)[2], score: 1 };
   const r = analyze('x when y ' + n, null);
   return r.code === 'form' || r.code === 'has' ? r : { code: 'nohad', score: 0 };
 }

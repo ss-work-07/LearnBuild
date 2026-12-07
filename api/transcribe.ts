@@ -50,10 +50,13 @@ export async function POST(req: Request) {
   if (/2\.5-flash/.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 }; // fast + cheap; only some models accept this
 
   const f = FOCUS[focus];
+  // The question is context for the tip only. Scored items send none: a scene description lets the model "hear" the
+  // ideal answer in noise (seen in testing), which would inflate exactly the spoken scores we measure.
   const instruction = `You are helping an adult Indian English learner (intermediate) practise ${f.topic}.
-They were asked: "${question}".
-1. "transcript": write EXACTLY the English words they said, verbatim. Do NOT correct grammar, verb forms, tense, prepositions or word order.
-   If they said "had went", "I am having" or "since 2 years", write exactly that. Leave out fillers (um, uh) and Hindi words. If nothing clear was said, return "".
+${question ? `They were asked: "${question}".\n` : ''}1. "transcript": write EXACTLY the English words they said, verbatim. Do NOT correct grammar, verb forms, tense, prepositions or word order.
+   If they said "had went", "I am having" or "since 2 years", write exactly that. Leave out fillers (um, uh) and Hindi words.
+   Write only words you can actually hear. Never guess, complete or invent words from the question or the topic.
+   If there is no clear human speech (silence, noise, a tone, music, or too unclear to make out), return "".
 2. "corrected": ${f.fix ? `their sentence with the smallest change that ${f.fix}. Keep their words.` : 'return "".'}
 3. "tip": ${f.fix ? `at most 20 words in ${LANG[lang]}. Praise one specific thing they did well. Never comment on accent or pronunciation.` : 'return "".'}`;
 

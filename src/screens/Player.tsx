@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { X, BookOpen, Lock, CircleCheck, Repeat } from 'lucide-preact';
 import type { Section, Step } from '../lib/content';
-import { ALL_STAGES, STEP_P, SEC_P, GAGNE, SEC_GAGNE, GAGNE_NAMES, SLIPS, type PKey } from '../lib/content';
+import { ALL_STAGES, STEP_P, SEC_P, GAGNE, SEC_GAGNE, GAGNE_NAMES, SLIPS, MSG, type PKey } from '../lib/content';
+import { verdictFor } from '../lib/slips';
 import { useStore, steps, set, log, t, nextSection, unitOf, startRediagnosis, topSlip, get, score } from '../lib/store';
 import { PlanPicker, Outcome } from '../components/Plan';
 import { stop } from '../lib/audio';
@@ -61,10 +62,14 @@ export function Player({ sec, desktop }: { sec: Section; desktop: boolean }) {
     stop(); setAction(null); setFeedback(null);
     set(x => { x.pos[sec] = i + 1; if (i + 1 >= list.length) { x.done[sec] = Date.now(); } });
     if (i + 1 >= list.length) log('section_done', { sec });
+    // The recap's button already says "Start the final check": go there, without an extra "interview done" screen.
+    if (i + 1 >= list.length && sec === 'speak' && !get().done.post) go('/learn/post');
   };
   const View = VIEWS[step.kind];
   const test = isTest(sec);
-  const counted = list.filter(x => x.kind !== 'conf');
+  // Extra-practice items (mastery loop) don't lengthen the lesson on screen: a mistake should never look like a penalty.
+  const extra = /^R[MFD]$/.test(step.id);
+  const counted = list.filter(x => x.kind !== 'conf' && !/^R[MFD]$/.test(x.id));
   const pos = Math.min(counted.findIndex(x => x.id === step.id) + 1, counted.length) || counted.length;
 
   return (
@@ -72,18 +77,18 @@ export function Player({ sec, desktop }: { sec: Section; desktop: boolean }) {
       <header class="player-top">
         <button class="icon-btn" aria-label="Close lesson (progress is saved)" onClick={() => go('/')}><X size={22} /></button>
         <div class="player-progress">
-          <div class="pp-label"><b>{t(stage.title)}</b><span>{step.kind === 'conf' ? '' : `${pos} / ${counted.length}`}</span></div>
-          <Bar value={i} total={list.length} />
+          <div class="pp-label"><b>{t(stage.title)}</b><span>{step.kind === 'conf' ? '' : extra ? t({ hi: 'Extra practice', en: 'Extra practice' }) : `${pos} / ${counted.length}`}</span></div>
+          <Bar value={Math.min(i, counted.length)} total={counted.length} />
         </div>
         {!test && !desktop && <button class="icon-btn" aria-label="Show the rule" onClick={() => setSheet(true)}><BookOpen size={20} /></button>}
-        {test && !desktop && <span class="test-pill" title="No hints during checks"><Lock size={14} />{t({ hi: 'Test', en: 'Test' })}</span>}
+        {test && !desktop && sec !== 'pre' && sec !== 'diag' && <span class="test-pill" title="No hints during checks">{t({ hi: 'Hint nahi', en: 'No hints' })}</span>}
       </header>
 
       <div class="player-main">
         <div class="player-col">
         <div class="player-body" key={`${sec}-${i}`}>
           <div class="step-in">
-            {/^R[MFD]$/.test(step.id) && <div class="callout mastery"><Repeat size={16} /><p>{t({ hi: 'Pehli baar yeh type galat hua tha, toh ek naya sawaal. Seekhne ka sabse tez tareeka.', en: 'You missed this kind of question the first time, so here is a fresh one. It is the fastest way to close the gap.' })}</p></div>}
+            {/^R[MFD]$/.test(step.id) && <div class="callout mastery"><Repeat size={16} /><p>{t({ hi: 'Isi type ka ek aur sawaal. Ek baar aur karne se yaad pakka hota hai.', en: 'One more of this kind. Doing it once more makes it stick.' })}</p></div>}
             {sec === 'diag' && i === 0 && <div class="callout"><p>{t({ hi: 'Meera 5 interview sawaal poochhegi. Jaise asli interview mein bologe, waise bolo. Hum sirf grammar sunte hain, accent kabhi nahi. Abhi koi feedback nahi; end mein aapki report.', en: 'Meera will ask 5 interview questions. Answer as you would in a real interview. We only listen for grammar, never accent. No feedback yet: your report comes at the end.' })}</p></div>}
             {test && i === 0 && sec === 'pre' && <div class="callout"><p>{t({ hi: 'Jo sahi lage, woh chuno. Nahi pata toh "Pata nahi" dabao. Guess se behtar hai. Yahan koi hint nahi milega.', en: 'Pick what feels right. If you don\'t know, choose "Not sure"; that is better than a guess. There are no hints here.' })}</p></div>}
             <View step={step} sec={sec} act={setAction} fb={setFeedback} record={record} next={next} desktop={desktop} />
@@ -167,7 +172,7 @@ const DONE_COPY: Record<Exclude<Section, 'diag'>, { title: { hi: string; en: str
   u2day2: { title: { hi: 'Yaad raha!', en: 'It stayed!' }, body: { hi: 'Day 7 pe proof check. Har gap lamba, memory lambi.', en: 'Proof check on day 7. Longer gaps build longer memory.' } },
   u2learn: { title: { hi: 'Rule aa gaya!', en: 'You have the rule!' }, body: { hi: 'Ab Meera ke do sawaal, bolkar.', en: 'Now two questions from Meera, out loud.' } },
   u2speak: { title: { hi: 'Badhiya', en: 'Nice work' }, body: { hi: 'Ab final check: naye sawaal, koi hint nahi.', en: 'Now the final check: new questions, no hints.' } },
-  u2post: { title: { hi: 'Fixed! Ab proof baaki hai', en: 'Fixed! Now prove it' }, body: { hi: '7 din baad ek 1-minute spoken check. Tab yeh slip pakka "proven" hogi.', en: 'A 1-minute spoken check in 7 days. Then this slip counts as proven.' } },
+  u2post: { title: { hi: 'Fixed! Ab proof baaki hai', en: 'Fixed! Now prove it' }, body: { hi: '2-3 din mein 1-minute drill, phir 7th din spoken proof check. Tab yeh slip pakka "proven" hogi.', en: 'A 1-minute drill in 2–3 days, then a spoken proof check on day 7. Then this slip counts as proven.' } },
   u2day7: { title: { hi: 'Proven!', en: 'Proven!' }, body: { hi: 'Ek hafte baad bhi sahi. Yeh slip ab khatam.', en: 'Still right a week later. This slip is gone.' } },
 };
 
@@ -186,16 +191,28 @@ function SectionDone({ sec, desktop }: { sec: Section; desktop: boolean }) {
   const finalCheck = sec === 'post' || sec === 'u2post';
   const proof = sec === 'day7' || sec === 'u2day7';
   const nx = nextSection(unit.id);
-  const c = sec === 'post' && !get().preview ? { title: { hi: 'Final check ho gaya', en: 'Final check done' }, body: { hi: 'Pre-test → post-test. Kal ek 1-minute check: kya yaad raha?', en: 'Pre-test → post-test. Tomorrow, a 1-minute check: did it stay?' } } : DONE_COPY[sec];
+  // Spaced checks: celebrate only when it actually stayed; otherwise say so kindly and show what to fix.
+  const spaced = ['day2', 'day3', 'day7', 'u2day2', 'u2day7'].includes(sec);
+  const sc = spaced ? score(sec) : null;
+  const held = !sc || sc.right / Math.max(1, sc.total) >= 0.75;
+  const practiceAgain = sec === 'speak' && !!get().done.post;
+  const c = practiceAgain ? { title: { hi: 'Practice ho gayi', en: 'Practice done' }, body: { hi: 'Badhiya. Jab mann ho, phir se Meera se baat karo.', en: 'Nice work. Come back and talk to Meera any time.' } }
+    : !held ? { title: { hi: 'Thoda bhool gaye. Yeh normal hai', en: 'Some of it slipped. That is normal' }, body: { hi: `${sc!.right} / ${sc!.total} sahi. Bhoolna seekhne ka hissa hai: abhi neeche wale fix dekhne se yaad wapas pakki hoti hai.`, en: `${sc!.right} of ${sc!.total} right. Forgetting is part of learning: going over the fixes below now makes it stick again.` } }
+    : sec === 'post' && !get().preview ? { title: { hi: 'Final check ho gaya', en: 'Final check done' }, body: { hi: 'Quick check → final check. Kal ek 1-minute check: kya yaad raha?', en: 'Quick check → final check. Tomorrow, a 1-minute check: did it stay?' } } : DONE_COPY[sec];
   const toResults = sec === 'post' || sec === 'day2' || sec === 'day3' || sec === 'day7' || sec === 'u2post' || sec === 'u2day2' || sec === 'u2day7';
   return (
     <div class={`player done-screen ${desktop ? 'is-desktop' : 'is-mobile'}`}>
       <div class="done-card">
-        <div class="done-icon"><CircleCheck size={44} /></div>
+        <div class={`done-icon ${held ? '' : 'again'}`}>{held ? <CircleCheck size={44} /> : <Repeat size={40} />}</div>
         <h1>{t(c.title)}</h1>
         <p class="lead">{t(c.body)}</p>
         {sec === 'post' && <p class="big-num done-score">{score('pre').right} → {score('post').right}<small> / {score('post').total}</small></p>}
-        {finalCheck && <div class="card done-extra"><PlanPicker unit={unit.id} compact={!get().preview} /></div>}
+        {spaced && <Review sec={sec} />}
+        {finalCheck && <div class="card done-extra"><PlanPicker unit={unit.id} compact={unit.id === 1 && !get().preview} /></div>}
+        {sec === 'pre' && score('pre').right === score('pre').total && <div class="card done-extra">
+          <p class="goal-q">{t({ hi: 'Aapne sab sahi kiya! Lesson chhod ke seedha Meera ke saath practice kar sakte ho.', en: 'You got every question right. You can skip the lesson and go straight to practice with Meera.' })}</p>
+          <Btn kind="secondary" class="wide" onClick={() => { set(x => { x.done.learn = Date.now(); }); log('learn_skipped', { pre: score('pre').right }); go('/learn/speak'); }}>{t({ hi: 'Seedha Meera se baat karo', en: 'Go straight to Meera' })}</Btn>
+        </div>}
         {proof && <div class="card done-extra">
           {get().preview && <>
           <p class="goal-q">{t({ hi: 'Loop jaari rakho: naye sawaalon ke saath mock interview dobara, agli slip dhundne ke liye.', en: 'Keep the loop going: a new mock interview (new questions) finds your next slip.' })}</p>
@@ -204,7 +221,8 @@ function SectionDone({ sec, desktop }: { sec: Section; desktop: boolean }) {
           <Outcome />
         </div>}
         <div class="done-actions">
-          {toResults ? <Btn class="wide" onClick={() => go(unit.id === 1 ? '/results' : '/report')}>{t({ hi: 'Result dekho', en: 'See your result' })}</Btn>
+          {practiceAgain ? <Btn class="wide" onClick={() => go('/results')}>{t({ hi: 'Result dekho', en: 'See your result' })}</Btn>
+            : toResults ? <Btn class="wide" onClick={() => go(unit.id === 1 ? '/results' : '/report')}>{t({ hi: 'Result dekho', en: 'See your result' })}</Btn>
             : nx ? <Btn class="wide" onClick={() => go(`/learn/${nx}`)}>{t(ALL_STAGES.find(x => x.key === nx)!.title)}</Btn> : null}
           <Btn kind="ghost" class="wide" onClick={() => go('/')}>{t({ hi: 'Home pe jao', en: 'Back to home' })}</Btn>
         </div>
@@ -213,3 +231,28 @@ function SectionDone({ sec, desktop }: { sec: Section; desktop: boolean }) {
   );
 }
 
+
+/** After a spaced check: each missed item with the learner's answer and the fix (corrective feedback, not just a score). */
+function Review({ sec }: { sec: Section }) {
+  const s = get();
+  const missed = steps(sec).filter(q => 'test' in q && q.test && !s.ans[`${sec}:${q.id}`]?.ok);
+  if (!missed.length) return null;
+  const blank = (stem: string, fill: string) => stem.replace(/_{4,}/, fill);
+  return (
+    <div class="card review">
+      <p class="eyebrow">{t({ hi: 'Inhe theek karo', en: 'Go over these' })}</p>
+      {missed.map(q => {
+        const a = s.ans[`${sec}:${q.id}`]?.a || '';
+        const said = a && a !== '(not sure)' ? a : t({ hi: '(jawab nahi diya)', en: '(no answer)' });
+        if (q.kind === 'choice') return <div class="review-item"><p class="review-q">{q.stem}</p><p><s>{said}</s> → <b>{q.opts[q.ans].t}</b></p></div>;
+        if (q.kind === 'blank') return <div class="review-item"><p class="review-q">{blank(q.stem, '…')}</p><p><s>{said}</s> → <b>{blank(q.stem, q.accept[0])}</b></p></div>;
+        if (q.kind === 'speak') {
+          const v = a && a !== '(not sure)' ? verdictFor(q.check, a, q.cfg) : null;
+          const m = v && MSG[v.code] ? t(MSG[v.code].m).replace('{v}', v.v || '').replace('{fix}', v.fix || '') : '';
+          return <div class="review-item"><p class="review-q">{t(q.prompt)}</p><p><s>{said}</s></p>{v && MSG[v.code] && <p class="muted"><b>{t(MSG[v.code].t)}.</b> {m}</p>}</div>;
+        }
+        return null;
+      })}
+    </div>
+  );
+}

@@ -47,7 +47,8 @@ export function Settings({ desktop }: { desktop: boolean }) {
         <div class="row wrap">
           <Btn kind="secondary" class="sm" onClick={copy}>Copy session data (JSON)</Btn>
           <Btn kind="secondary" class="sm" onClick={() => { const blob = new Blob([JSON.stringify({ ...get(), exportedAt: new Date().toISOString() })], { type: 'application/json' }); const el = document.createElement('a'); el.href = URL.createObjectURL(blob); el.download = `chuka-session-${Date.now()}.json`; el.click(); }}>Download session (for pilot metrics)</Btn>
-          <Btn kind="secondary" class="sm" disabled={!s.done.post || !!s.retForced} onClick={() => set(x => { x.retForced = true; x.events.push({ k: 'day2_forced', at: Date.now() }); })}>Unlock all spaced checks now (logged)</Btn>
+          {s.retForced ? <span class="pill ok">Spaced checks unlocked ✓ (logged as retForced)</span>
+            : <Btn kind="secondary" class="sm" disabled={!s.done.post && !s.done.u2post} onClick={() => { set(x => { x.retForced = true; }); log('day2_forced'); }}>Unlock all spaced checks now (logged)</Btn>}
           {!s.done.pre && <Btn kind="secondary" class="sm" onClick={() => set(x => { x.form = x.form === 'A' ? 'B' : 'A'; })}>Swap form order</Btn>}
         </div>
         {copied && <pre class="copied">{copied.slice(0, 2000)}</pre>}

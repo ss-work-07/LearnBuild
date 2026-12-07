@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { analyze, checkBlank } from './checker';
+import { SPEAK, FORMS, DAY2, DAY3, DAY7, DIAG, DIAG_B, LINES, plain, type Step } from './content';
 
 const later = ['reach', 'get', 'arrive', 'come', 'go', 'enter', 'join', 'leave'];
 const CINEMA = { first: ['start', 'begin'], later };
@@ -49,4 +50,60 @@ describe('checkBlank', () => {
     ['had booked', 'ok'], ['Had already booked.', 'ok'], ["he'd booked", 'ok'],
     ['booked', 'nohad'], ['had book', 'form'], ['has booked', 'has'],
   ])('%s -> %s', (inp, exp) => expect(checkBlank(inp, acc).code).toBe(exp));
+  it('names the 3rd form of an irregular verb given a regular ending ("had payed")', () => {
+    expect(checkBlank('had payed', ['had paid'])).toMatchObject({ code: 'form', fix: 'paid' });
+  });
+  it('names the 3rd form of the given verb ("had answer")', () => {
+    expect(checkBlank('had answer', ['had answered'], 'answer')).toMatchObject({ code: 'form', fix: 'answered' });
+  });
+});
+
+/* Regression (simulated learners, Dec 2026): "leave"/"go" were in both the earlier-action and past-moment lists,
+   so a correct "the bus had already left" was scored "had on the wrong action", even the model sentence itself. */
+type Speak = Extract<Step, { kind: 'speak' }>;
+const speakSteps = (sec: string, list: Step[]) => list.filter((s): s is Speak => s.kind === 'speak' && !s.check).map(s => [sec, s] as const);
+const ALL: (readonly [string, Speak])[] = [
+  ...speakSteps('speak', SPEAK), ...speakSteps('A', FORMS.A), ...speakSteps('B', FORMS.B), ...speakSteps('day2', DAY2),
+  ...speakSteps('day3', DAY3), ...speakSteps('day7', DAY7), ...speakSteps('diag', DIAG), ...speakSteps('diagB', DIAG_B),
+];
+/** Correct answers a learner might give for each past-perfect speaking item (several phrasings each). */
+const GOOD: Record<string, string[]> = {
+  'speak:R1': ['When I reached the bus stop, the bus had already left.', 'when i reached the bus stop the bus had already left', 'Sorry ma\'am, when I reached the bus stop, the bus had already left.', 'When I reached the stop, the bus had left.', 'The bus had left when I reached the bus stop.', 'When I got to the stop, the bus had already gone.'],
+  'speak:R2': ['When I joined, the team had already started the project.', 'The team had begun the project when I joined.'],
+  'speak:R3': ['By the time I left the company, I had trained ten new people.'],
+  'A:P1': ['When I reached the cinema, the film had already started.', 'When I reached the cinema at 6:15, the movie had already begun.'],
+  'A:P2': ['When I called the restaurant, the kitchen had already closed.', 'When I phoned the restaurant, the kitchen had closed.'],
+  'B:P1': ['When I reached the bank, it had already closed.', 'When I got to the bank, the bank had closed.'],
+  'B:P2': ['When I called the bakery, they had already sold the last cake.', 'When I called, the bakery had sold the last cake.'],
+  'day2:X4': ['When I reached my friend\'s house, he had already gone out.', 'When I got to his house, my friend had left.'],
+  'day3:Y4': ['When I reached the ticket counter, the last ticket had already been sold.', 'When I reached the counter, they had sold the last ticket.'],
+  'day7:Z4': ['When I joined the call at 11:05, the interviewer had already left.', 'When I joined the online interview, the interviewer had already left the call.', 'The interviewer had left the call when I joined.'],
+  'diag:D3': ['When I reached the station at 8:10, my train had already left.', 'Sorry, when I reached the station, the train had already gone.'],
+  'diagB:D3': ['When I joined, the call had already started.', 'When I joined the call at 4:10, it had already begun.'],
+};
+
+describe('every past-perfect speaking item accepts correct answers', () => {
+  for (const [sec, s] of ALL) {
+    if (!s.cfg) continue;
+    const key = `${sec}:${s.id}`;
+    if (s.model) it(`${key} accepts its own model sentence`, () => expect(analyze(plain(LINES[s.model!]), s.cfg).code).toBe('ok'));
+    it(`${key} has regression answers`, () => expect(GOOD[key]?.length).toBeGreaterThan(0));
+    for (const g of GOOD[key] || []) it(`${key}: ${g}`, () => expect(analyze(g, s.cfg).code).toBe('ok'));
+  }
+  it('still flags "had" on the past moment', () => {
+    const r1 = SPEAK.find(s => s.id === 'R1') as Speak;
+    expect(analyze('When I had reached the bus stop, the bus left.', r1.cfg).code).toBe('order');
+    expect(analyze('When I had reached the stop, the bus had left.', r1.cfg).code).toBe('both');
+    expect(analyze('When I reached the bus stop, the bus already left.', r1.cfg).code).toBe('nohad');
+  });
+});
+
+describe('scored checks only accept answers about their own situation', () => {
+  it('a correct sentence about a different scene is not credited', () => {
+    const y4 = DAY3.find(s => s.id === 'Y4') as Speak;
+    expect(analyze('When I reached the office, the meeting had already started.', y4.cfg).code).toBe('scene');
+  });
+  it('every scored past-perfect item names its scene', () => {
+    for (const [sec, s] of ALL) if (s.test && s.mode === 'test' && s.cfg) expect(s.cfg.about?.length, `${sec}:${s.id}`).toBeGreaterThan(0);
+  });
 });

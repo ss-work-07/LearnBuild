@@ -31,7 +31,8 @@ const proven = (r: Row) => SLIP_IDS.every(k => r.s[k]?.[0] !== 's' || r.s[k]?.[1
 export function Tpo({ desktop }: { desktop: boolean }) {
   const [rows, setRows] = useState<Row[]>(load());
   const [paste, setPaste] = useState('');
-  const [batch, setBatch] = useState('');
+  const [batch, setBatchRaw] = useState(() => localStorage.getItem(KEY + '-batch') || '');
+  const setBatch = (v: string) => { setBatchRaw(v); try { localStorage.setItem(KEY + '-batch', v); } catch { /* private mode */ } };
   const [copied, setCopied] = useState('');
   const save = (r: Row[]) => { setRows(r); localStorage.setItem(KEY, JSON.stringify(r)); };
   const code = batch.trim() ? batch.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-').slice(0, 24) : '';
@@ -73,18 +74,21 @@ export function Tpo({ desktop }: { desktop: boolean }) {
       {n > 0 && <>
         <section class="score-row">
           <div class="card score"><p class="eyebrow">Students</p><p class="big-num">{n}</p></div>
-          <div class="card score accent"><p class="eyebrow">Interview-ready</p><p class="big-num">{pct(proven)}<small>%</small></p></div>
+          <div class="card score accent"><p class="eyebrow">Ready</p><p class="big-num">{pct(proven)}<small>%</small></p><p class="muted">every slip proven a week later</p></div>
           <div class="card score"><p class="eyebrow">Started fixing</p><p class="big-num">{pct(r => SLIP_IDS.some(k => r.s[k]?.[0] === 's' && 'sfp'.includes(r.s[k]?.[1])))}<small>%</small></p></div>
         </section>
         <section class="card">
           <p class="eyebrow">Where the batch slips</p>
           <div class="skills">{SLIP_IDS.map(k => { const c = rows.filter(r => r.s[k]?.[0] === 's').length; return (
-            <div class="skill"><p class="skill-name">{SLIPS[k].name.en}</p><div class="skill-bar"><span>Has slip</span><Bar value={c} total={n} /><em>{c}/{n}</em></div><p class="muted">e.g. <s>{SLIPS[k].wrong}</s></p></div>); })}</div>
+            <div class="skill"><p class="skill-name">{SLIPS[k].name.en}</p><div class="skill-bar"><span>Has slip</span><Bar value={c} total={n} /><em>{c}/{n}</em></div>
+              {SLIPS[k].unit && c > 0 && (() => { const f = rows.filter(r => r.s[k]?.[0] === 's' && 'fp'.includes(r.s[k]?.[1])).length, p = rows.filter(r => r.s[k] === 'sp').length; return <>
+                <div class="skill-bar"><span>Fixed</span><Bar value={f} total={c} /><em>{f}/{c}</em></div><div class="skill-bar"><span>Proven</span><Bar value={p} total={c} /><em>{p}/{c}</em></div></>; })()}
+              <p class="muted">e.g. <s>{SLIPS[k].wrong}</s></p></div>); })}</div>
         </section>
         <section class="card table-wrap">
           <table>
             <thead><tr><th>Student</th><th>Batch</th>{SLIP_IDS.map(k => <th>{SLIPS[k].name.en}</th>)}<th>Updated</th></tr></thead>
-            <tbody>{rows.sort((a, b) => a.n.localeCompare(b.n)).map(r => <tr><td>{r.n}</td><td>{r.c}</td>{SLIP_IDS.map(k => <td><span class={`pill ${r.s[k]?.[0] === 's' ? (r.s[k]?.[1] === 'p' ? 'ok' : 'bad') : 'neutral'}`}>{STATUS[r.s[k]?.[0]]}{r.s[k]?.[0] === 's' ? ` · ${UNIT[r.s[k]?.[1]]}` : ''}</span></td>)}<td>{new Date(r.t).toLocaleDateString()}</td></tr>)}</tbody>
+            <tbody>{rows.sort((a, b) => a.n.localeCompare(b.n)).map(r => <tr><td>{r.n}</td><td>{r.c}</td>{SLIP_IDS.map(k => <td><span class={`pill ${r.s[k]?.[0] !== 's' ? 'neutral' : r.s[k]?.[1] === 'p' ? 'ok' : r.s[k]?.[1] === 'f' ? 'warn' : 'bad'}`}>{STATUS[r.s[k]?.[0]]}{r.s[k]?.[0] === 's' ? ` · ${UNIT[r.s[k]?.[1]]}` : ''}</span></td>)}<td>{new Date(r.t).toLocaleDateString()}</td></tr>)}</tbody>
           </table>
         </section>
         <div class="row wrap"><Btn kind="secondary" class="sm" onClick={csv}><Download size={15} />Export CSV</Btn><Btn kind="danger" class="sm" onClick={() => { if (confirm('Remove all reports from this device?')) save([]); }}><Trash2 size={15} />Clear</Btn></div>

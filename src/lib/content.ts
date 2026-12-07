@@ -141,8 +141,8 @@ export const LEARN: Step[] = [
     { t: 'has already arrived', why: { hi: '"has" abhi (present) ke liye hai. Yeh kahani past ki hai, toh "had".', en: '"has" connects to now. This story is in the past, so "had".' } },
     { t: 'had already arrive', why: { hi: '"had" ke baad 3rd form: arrive, arrived, arrived.', en: 'After "had", use the 3rd form: arrive, arrived, arrived.' } },
     { t: 'already arrive', why: { hi: 'Kaam pehle ho chuka tha, toh "had" + 3rd form chahiye.', en: 'It was done before, so you need "had" + 3rd form.' } } ] },
-  { kind: 'build', id: 'P2', say: 'p2', tiles: ['the hr manager', 'when', 'had', 'read', 'rahul', 'has', 'sat down', 'already', 'his cv'],
-    target: 'when rahul sat down the hr manager had already read his cv', alt: ['when rahul sat down the hr manager had read his cv'] },
+  { kind: 'build', id: 'P2', say: 'p2', tiles: ['the HR manager', 'When', 'had', 'read', 'Rahul', 'has', 'sat down', 'already', 'his CV'],
+    target: 'When Rahul sat down the HR manager had already read his CV', alt: ['When Rahul sat down the HR manager had read his CV'] },
   { kind: 'fix', id: 'P3', say: 'p3', words: "When Meera called Rahul's name, he had went to the washroom.".split(' '), wrong: 7, fix: ['go', 'gone', 'goes'], fixAns: 1 },
   { kind: 'blank', id: 'P4', say: 'p4', stem: 'By the time the interview ended, Rahul ________ all the questions.', verb: 'answer',
     accept: ['had answered', 'had already answered'], hint: { hi: '"By the time" bhi ek past moment hai. answer ka 3rd form: answered.', en: '"By the time" also marks a past moment. had + 3rd form of answer.' } },
@@ -196,9 +196,9 @@ const formA: Step[] = [
   { kind: 'choice', id: 'D3', test: true, skill: 'D', stem: 'When Asha reached the exam hall, the bell ________. She was late.', ask: PICK, ans: 1,
     opts: [{ t: 'rang' }, { t: 'had already rung' }, { t: 'Both are correct.' }] },
   { kind: 'speak', id: 'P1', test: true, skill: 'P', mode: 'test', prompt: { hi: 'Aap cinema 6:15 pe pahunche. Film 6:00 baje shuru ho gayi thi. Dost ko batao.', en: 'You reached the cinema at 6:15. The film began at 6:00. Tell your friend.' },
-    scene: [{ label: 'film began', time: '6:00' }, { label: 'you reached', time: '6:15' }], cfg: { first: ['start', 'begin'], later } },
+    scene: [{ label: 'film began', time: '6:00' }, { label: 'you reached', time: '6:15' }], cfg: { first: ['start', 'begin'], later, about: ['cinema', 'film', 'movie', 'show', 'theat', 'picture'] } },
   { kind: 'speak', id: 'P2', test: true, skill: 'P', mode: 'test', prompt: { hi: 'Aapne 10:30 baje restaurant ko phone kiya. Kitchen 10:00 baje band ho gaya tha. Dost ko batao.', en: 'You called the restaurant at 10:30. The kitchen closed at 10:00. Tell your friend.' },
-    scene: [{ label: 'kitchen closed', time: '10:00' }, { label: 'you called', time: '10:30' }], cfg: { first: ['close', 'shut'], later: [...later, 'call', 'phone', 'ring'] } },
+    scene: [{ label: 'kitchen closed', time: '10:00' }, { label: 'you called', time: '10:30' }], cfg: { first: ['close', 'shut'], later: [...later, 'call', 'phone', 'ring'], about: ['restaurant', 'kitchen', 'hotel', 'food', 'order'] } },
 ];
 const formB: Step[] = [
   { kind: 'choice', id: 'M1', test: true, skill: 'M', stem: 'When Arjun went to the ATM, the cash had run out.', ask: FIRST, ans: 1,
@@ -219,9 +219,9 @@ const formB: Step[] = [
   { kind: 'choice', id: 'D3', test: true, skill: 'D', stem: 'When Imran reached the stadium, the match ________. He missed the first goal.', ask: PICK, ans: 1,
     opts: [{ t: 'began' }, { t: 'had already begun' }, { t: 'Both are correct.' }] },
   { kind: 'speak', id: 'P1', test: true, skill: 'P', mode: 'test', prompt: { hi: 'Aap bank 3:05 pe pahunche. Bank 3:00 baje band ho gaya tha. Dost ko batao.', en: 'You reached the bank at 3:05. The bank closed at 3:00. Tell your friend.' },
-    scene: [{ label: 'bank closed', time: '3:00' }, { label: 'you reached', time: '3:05' }], cfg: { first: ['close', 'shut'], later } },
+    scene: [{ label: 'bank closed', time: '3:00' }, { label: 'you reached', time: '3:05' }], cfg: { first: ['close', 'shut'], later, about: ['bank'] } },
   { kind: 'speak', id: 'P2', test: true, skill: 'P', mode: 'test', prompt: { hi: 'Aapne 8:00 baje bakery ko phone kiya. Unhone 7:30 baje aakhri cake bech diya tha. Dost ko batao.', en: 'You called the bakery at 8:00. They sold the last cake at 7:30. Tell your friend.' },
-    scene: [{ label: 'last cake sold', time: '7:30' }, { label: 'you called', time: '8:00' }], cfg: { first: ['sell'], later: [...later, 'call', 'phone', 'ring'] } },
+    scene: [{ label: 'last cake sold', time: '7:30' }, { label: 'you called', time: '8:00' }], cfg: { first: ['sell'], later: [...later, 'call', 'phone', 'ring'], about: ['bakery', 'cake', 'shop'] } },
 ];
 export const FORMS = { A: formA, B: formB };
 
@@ -232,7 +232,7 @@ export const DAY2: Step[] = [
   { kind: 'choice', id: 'X3', test: true, skill: 'D', stem: 'Your friend asks: "What did you do yesterday?"', ask: BEST, ans: 1,
     opts: [{ t: 'I had met my cousin.' }, { t: 'I met my cousin.' }, { t: 'Both are correct.' }] },
   { kind: 'speak', id: 'X4', test: true, skill: 'P', mode: 'test', prompt: { hi: 'Aap dost ke ghar pahunche. Woh 10 minute pehle bahar chala gaya tha.', en: 'You reached your friend\'s house. He went out 10 minutes before.' },
-    scene: [{ label: 'friend went out' }, { label: 'you reached' }], cfg: { first: ['go', 'leave'], later: ['reach', 'get', 'arrive', 'come'] } },
+    scene: [{ label: 'friend went out' }, { label: 'you reached' }], cfg: { first: ['go', 'leave'], later: ['reach', 'get', 'arrive', 'come'], about: ['friend', 'house', 'home', 'place', 'out'] } },
 ];
 
 /* Spaced checks on day 3 and day 7: new scenes, same item types (expanding intervals, Cepeda et al. 2006). */
@@ -243,7 +243,7 @@ export const DAY3: Step[] = [
   { kind: 'choice', id: 'Y3', test: true, skill: 'D', stem: 'Your manager asks: "When did you finish the report?"', ask: BEST, ans: 0,
     opts: [{ t: 'I finished it on Monday.' }, { t: 'I had finished it on Monday.' }, { t: 'Both are correct.' }] },
   { kind: 'speak', id: 'Y4', test: true, skill: 'P', mode: 'test', prompt: { hi: 'Aap 7:10 pe ticket counter pahunche. Aakhri ticket 7:00 baje bik gaya tha. Dost ko batao.', en: 'You reached the ticket counter at 7:10. The last ticket was sold at 7:00. Tell your friend.' },
-    scene: [{ label: 'last ticket sold', time: '7:00' }, { label: 'you reached', time: '7:10' }], cfg: { first: ['sell'], later } },
+    scene: [{ label: 'last ticket sold', time: '7:00' }, { label: 'you reached', time: '7:10' }], cfg: { first: ['sell'], later, about: ['ticket', 'counter', 'seat', 'show'] } },
 ];
 export const DAY7: Step[] = [
   { kind: 'choice', id: 'Z1', test: true, skill: 'M', stem: '"When the teacher entered, the students stood up."', ask: MEAN, ans: 0,
@@ -253,7 +253,7 @@ export const DAY7: Step[] = [
   { kind: 'choice', id: 'Z3', test: true, skill: 'D', stem: 'Last Sunday I ________ a movie and then went to sleep.', ask: PICK, ans: 0,
     opts: [{ t: 'watched' }, { t: 'had watched' }, { t: 'Both are correct.' }] },
   { kind: 'speak', id: 'Z4', test: true, skill: 'P', mode: 'test', prompt: { hi: 'Aapne 11:05 pe online interview join kiya. Interviewer 11:00 baje call chhod chuke the. Dost ko batao.', en: 'You joined the online interview at 11:05. The interviewer left the call at 11:00. Tell your friend.' },
-    scene: [{ label: 'interviewer left', time: '11:00' }, { label: 'you joined', time: '11:05' }], cfg: { first: ['leave', 'go', 'end'], later: [...later, 'log'] } },
+    scene: [{ label: 'interviewer left', time: '11:00' }, { label: 'you joined', time: '11:05' }], cfg: { first: ['leave', 'go', 'end'], later: [...later, 'log'], about: ['interview', 'call', 'meeting', 'online', 'zoom', 'meet'] } },
 ];
 
 /* ---------- The learning design, made visible: every step names the principle it applies ---------- */
@@ -346,7 +346,7 @@ export const U2LEARN: Step[] = [
   { kind: 'rows', id: 'S4', title: { hi: 'Sahi form chuno', en: 'Choose the right form' }, intro: { hi: 'Rule yaad hai? Bina dekhe.', en: 'Remember the rule? Without looking.' }, rows: [
     { text: 'I ____ 2 years of experience.', opts: ['am having', 'have'], ans: 1, hint: { hi: 'Experience aapke paas hai: I have.', en: 'Experience is something you have: I have.' } },
     { text: 'She ____ Python.', opts: ['knows', 'is knowing'], ans: 0, hint: { hi: 'Jaanna ek state hai: she knows.', en: 'Knowing is a state: she knows.' } },
-    { text: 'We ____ a team meeting right now.', opts: ['are having', 'have'], ans: 0, hint: { hi: 'Meeting abhi chal rahi hai: are having. Sahi!', en: 'The meeting is happening now: are having. Correct!' } },
+    { text: 'We ____ a team meeting right now.', opts: ['are having', 'have'], ans: 0, hint: { hi: 'Meeting abhi chal rahi hai, toh -ing theek hai: are having.', en: 'The meeting is happening now, so -ing is right here: are having.' } },
     { text: 'I ____ what this role needs.', opts: ['am understanding', 'understand'], ans: 1, hint: { hi: 'Samajhna state hai: I understand.', en: 'Understanding is a state: I understand.' } },
   ] },
   { kind: 'choice', id: 'S5', stem: 'I am having three years of experience.', ask: { hi: 'Explain karo: yeh galat kyun hai?', en: 'Explain it: why is this wrong?' }, ans: 0, opts: [
@@ -397,8 +397,8 @@ export const SLIPS: Record<SlipId, { name: L; wrong: string; right: string; unit
   since: { name: { hi: '"since" + kitna time', en: '"since" with a length of time' }, wrong: 'I am working here since 2 years.', right: 'I have been working here for 2 years.' },
 };
 export const UNITS: { id: 1 | 2; slip: SlipId; title: L; sections: Section[]; fixKey: string; proofKey: string; mins: number }[] = [
-  { id: 1, slip: 'pp', title: { hi: 'Unit 1 · "had" sahi jagah', en: 'Unit 1 · "had" in the right place' }, sections: ['pre', 'learn', 'speak', 'post', 'day2', 'day3', 'day7'], fixKey: 'post:P1', proofKey: 'day7:Z4', mins: 16 },
-  { id: 2, slip: 'state', title: { hi: 'Unit 2 · "I have", "I am having" nahi', en: 'Unit 2 · "I have", not "I am having"' }, sections: ['u2learn', 'u2speak', 'u2post', 'u2day2', 'u2day7'], fixKey: 'u2post:V3', proofKey: 'u2day7:W2', mins: 10 },
+  { id: 1, slip: 'pp', title: { hi: 'Unit 1 · "had" sahi jagah', en: 'Unit 1 · "had" in the right place' }, sections: ['pre', 'learn', 'speak', 'post', 'day2', 'day3', 'day7'], fixKey: 'post:P1', proofKey: 'day7:Z4', mins: 18 },
+  { id: 2, slip: 'state', title: { hi: 'Unit 2 · "I have", "I am having" nahi', en: 'Unit 2 · "I have", not "I am having"' }, sections: ['u2learn', 'u2speak', 'u2post', 'u2day2', 'u2day7'], fixKey: 'u2post:V3', proofKey: 'u2day7:W2', mins: 9 },
 ];
 
 export const SKILLS: Record<Skill, L> = {
@@ -435,11 +435,19 @@ export const HINT: Partial<Record<string, L>> = {
   order: { hi: 'Kaunsa kaam PEHLE hua? "had" sirf usi ke saath.', en: 'Which action happened FIRST? "had" goes only with that one.' },
   both: { hi: 'Aapne do baar "had" bola. Kaunsa kaam pehle hua tha?', en: 'You said "had" twice. Which action came first?' },
   has: { hi: 'Yeh baat abhi ki hai ya past ki? Phir verb chuno.', en: 'Is this about now, or about the past? Choose the verb again.' },
-  state: { hi: 'Underline wala hissa dekho: yeh abhi chal raha kaam hai, ya kuch jo aapke paas hai / aap jaante ho?', en: 'Look at the underlined part: is it an action happening now, or something you have or know?' },
+  state: { hi: '"{v}" dekho: yeh abhi chal raha kaam hai, ya kuch jo aapke paas hai / aap jaante ho?', en: 'Look at "{v}": is it an action happening now, or something you have or know?' },
   nohave: { hi: '"I have…" ya "I know…" se shuru karke bolo.', en: 'Try starting with "I have…" or "I know…".' },
-  since: { hi: 'Underline wala word dekho. "2 saal" ek starting point hai ya kitna time?', en: 'Look at the underlined word. Is "2 years" a starting point, or a length of time?' },
+  since: { hi: '"{v}" dekho. "2 saal" ek starting point hai ya kitna time?', en: 'Look at "{v}". Is "2 years" a starting point, or a length of time?' },
   nosince: { hi: 'Kitne time se, woh bhi bolo.', en: 'Say how long, too.' },
   overuse: { hi: 'Kya koi doosra past moment hai? Agar nahi, toh "had" chahiye?', en: 'Is there another past moment? If not, do you need "had"?' },
+};
+
+/* "Exactly right!" body per checker, so each unit praises its own structure */
+export const OK_BODY: Record<'pp' | 'state' | 'since' | 'overuse', L> = {
+  pp: { hi: 'Pehle wala kaam "had + 3rd form" mein, aur past moment simple past mein.', en: 'The earlier action is in "had + 3rd form", the past moment is in simple past.' },
+  state: { hi: 'Experience aur skills ke liye simple form: "I have", "I know". Bilkul interviewer jaisa.', en: 'Experience and skills take the simple form: "I have", "I know". Just what interviewers expect.' },
+  since: { hi: 'Kitna time → "for", kab se → "since". Sahi.', en: 'A length of time takes "for"; a starting point takes "since".' },
+  overuse: { hi: 'Ek hi past event: simple past. "had" ki zaroorat nahi.', en: 'One past event: simple past, no "had" needed.' },
 };
 
 /* Feedback copy for checker verdict codes */
@@ -456,5 +464,6 @@ export const MSG: Record<string, { t: L; m: L }> = {
   since: { t: { hi: 'Almost! "since" ki jagah "for"', en: 'Almost! "for", not "since"' }, m: { hi: 'Kitna time (2 saal) → "for". Kab se (2022) → "since": {v} → {fix}', en: 'A length of time (2 years) takes "for"; a starting point (2022) takes "since": {v} → {fix}' } },
   nosince: { t: { hi: 'Kitne time se, bolo', en: 'Say how long' }, m: { hi: 'Jaise: "I have been working here for two years."', en: 'For example: "I have been working here for two years."' } },
   overuse: { t: { hi: 'Yahan "had" ki zaroorat nahi', en: 'No "had" needed here' }, m: { hi: 'Sirf ek past event hai, koi doosra past moment nahi: {v} → {fix}', en: 'It is one past event, with no other past moment: {v} → {fix}' } },
+  scene: { t: { hi: 'Yeh doosri situation hai', en: 'That is a different situation' }, m: { hi: 'Upar di gayi situation ke baare mein bolo.', en: 'Talk about the situation given above.' } },
   short: { t: { hi: 'Poora sentence bolo', en: 'Say a full sentence' }, m: { hi: 'Ek poora sentence bolo ya likho.', en: 'Please say or type one full sentence.' } },
 };

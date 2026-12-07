@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Play, MessageCircle, ChevronRight, Clock, Share2, Brain, Trophy } from 'lucide-preact';
-import { SKILLS, STAGES, type Skill } from '../lib/content';
+import { SKILLS, STAGES, MSG, type Skill } from '../lib/content';
 import { useStore, t, score, unlocked, set, log, nextReview } from '../lib/store';
 import { getClip } from '../lib/idb';
 import { go, shareDiagnostic } from '../lib/nav';
@@ -17,12 +17,13 @@ function SentenceCard({ label, k, tone }: { label: string; k: string; tone: 'bef
   const s = useStore(); const a = s.ans[k];
   return (
     <div class={`said ${tone}`}>
-      <p class="eyebrow">{tone === 'before' ? t({ hi: 'Pehle aise bola', en: 'What you said before' }) : label}</p>
+      <p class="eyebrow">{tone === 'before' ? (a?.src === 'typed' ? t({ hi: 'Pehle aapka jawab', en: 'Your answer before' }) : t({ hi: 'Pehle aise bola', en: 'What you said before' })) : label}</p>
       <p class="said-text">{a ? (a.a === '(not sure)' ? <i>{t({ hi: 'Jawab nahi diya', en: 'No answer' })}</i> : `“${a.a}”`) : <i>—</i>}</p>
       <div class="said-foot">
         {a && <span class={`pill ${a.ok ? 'ok' : tone === 'before' ? 'neutral' : 'bad'}`}>{a.ok ? t({ hi: 'Sahi', en: 'Correct' }) : tone === 'before' ? t({ hi: 'Shuruaat', en: 'Starting point' }) : t({ hi: 'Abhi nahi', en: 'Not yet' })} · {a.score ?? 0}/3</span>}
-        <Clip k={k} />
+        {a?.src !== 'typed' && <Clip k={k} />}
       </div>
+      {a && !a.ok && tone !== 'before' && a.code && MSG[a.code] && <p class="said-why">{t(MSG[a.code].t)}</p>}
     </div>
   );
 }
@@ -31,7 +32,7 @@ export function Results({ desktop }: { desktop: boolean }) {
   const s = useStore();
   if (!s.done.pre) return (
     <div class="page"><h1 class="page-title">Progress</h1>
-      <div class="card empty"><p>{t({ hi: 'Abhi koi result nahi. Quick check se shuru karo, sirf 3 minute.', en: 'No results yet. Start with the quick check; it takes 3 minutes.' })}</p>
+      <div class="card empty"><p>{t({ hi: 'Abhi koi result nahi. Quick check se shuru karo, sirf 4 minute.', en: 'No results yet. Start with the quick check; it takes 4 minutes.' })}</p>
         <Btn onClick={() => go('/learn/pre')}>{t(STAGES[0].title)}<ChevronRight size={18} /></Btn></div></div>
   );
   const pre = score('pre'), post = score('post'), d2 = score('day2'), d3 = score('day3'), d7 = score('day7');
@@ -42,7 +43,7 @@ export function Results({ desktop }: { desktop: boolean }) {
     if (s.conf.post == null || !hasPost) return null;
     const pct = post.right / Math.max(1, post.total), c = s.conf.post;
     if (c === 2 && pct < 0.75) return { hi: 'Aap kaafi confident the, par kuch sawaal galat hue. Yeh normal hai: "had" familiar lagta hai, isliye galti chhup jaati hai. Neeche wala tip zaroor karo.', en: 'You felt quite confident, but missed a few. That is normal: "had" feels familiar, which hides mistakes. Do the tip below.' };
-    if (c === 0 && pct >= 0.75) return { hi: 'Aapko lagta tha nahi aata, par score achha hai! Aap jitna sochte ho, usse zyada jaante ho. Bolne mein hichkichao mat.', en: 'You felt unsure, but you scored well. You know more than you think, so speak up.' };
+    if (c < 2 && pct >= 0.75) return { hi: 'Aapko lagta tha nahi aata, par score achha hai! Aap jitna sochte ho, usse zyada jaante ho. Bolne mein hichkichao mat.', en: 'You felt unsure, but you scored well. You know more than you think, so speak up.' };
     return { hi: 'Aapka confidence aur score match karte hain. Matlab aapko pata hai aapko kya aata hai, jo seekhne ki sabse badi skill hai.', en: 'Your confidence matches your score. You know what you know, and that is the most useful learning skill there is.' };
   })();
   const PLANS = [{ hi: 'Agle interview mein', en: 'In my next interview' }, { hi: 'Office standup/call mein', en: 'At a work standup or call' }, { hi: 'Dost ko din batate hue', en: 'Telling a friend about my day' }];
@@ -51,7 +52,7 @@ export function Results({ desktop }: { desktop: boolean }) {
   const ns = (sec: string) => Object.entries(s.ans).filter(([k, v]) => k.startsWith(sec + ':') && v.a === '(not sure)').length;
   const confL = [{ hi: 'bilkul nahi', en: 'not confident' }, { hi: 'thoda sa', en: 'a little' }, { hi: 'kaafi', en: 'quite confident' }];
   const mins = (ms?: number) => ms ? Math.max(1, Math.round(ms / 60000)) : 0;
-  const reminder = `https://wa.me/?text=${encodeURIComponent(`Yaad dilana: Chuka ka 1-minute check karna hai. ${location.origin}`)}`;
+  const reminder = `https://wa.me/?text=${encodeURIComponent(`${t({ hi: 'Yaad dilana: Chuka ka 1-minute check karna hai.', en: 'Reminder: do the 1-minute Chuka check.' })} ${location.origin}`)}`;
   const weak = (['M', 'F', 'D', 'P'] as Skill[]).find(k => { const b = post.by[k]; return b && b[0] < b[1]; });
   const tips: Record<Skill, { hi: string; en: string }> = {
     M: { hi: 'Har "had" sentence mein pucho: kis moment se pehle?', en: 'For every "had" sentence, ask: before which moment?' },
@@ -63,7 +64,7 @@ export function Results({ desktop }: { desktop: boolean }) {
   return (
     <div class={`page results ${desktop ? 'desk' : ''}`}>
       <header class="page-head"><div><p class="eyebrow">Past perfect</p>
-        <h1 class="page-title">{!hasPost ? t({ hi: 'Aapka progress', en: 'Your progress' }) : gain > 0 ? t({ hi: `${gain} sawaal zyada sahi. Badhiya!`, en: `${gain} more right than before. Well done!` }) : post.right === post.total ? t({ hi: 'Sab sahi!', en: 'Everything right!' }) : t({ hi: 'Score nahi badha, par neeche dekho kya karna hai', en: "Score didn't rise yet; here's what to do" })}</h1></div></header>
+        <h1 class="page-title">{!hasPost ? t({ hi: 'Aapka progress', en: 'Your progress' }) : gain > 0 ? t({ hi: `${gain} sawaal zyada sahi. Badhiya!`, en: `${gain} more right than before. Well done!` }) : post.right === post.total ? t({ hi: 'Sab sahi!', en: 'Everything right!' }) : pre.right >= post.right && pre.right >= pre.total - 1 ? t({ hi: 'Aap pehle se strong the. Neeche dekho kya polish karna hai', en: 'You were strong from the start. Here is what to polish' }) : t({ hi: 'Score nahi badha, par neeche dekho kya karna hai', en: "Score didn't rise yet; here's what to do" })}</h1></div></header>
 
       <section class="card said-wrap">
         <h2>{t({ hi: 'Aapka apna sentence', en: 'Your own sentence' })}</h2>
@@ -79,7 +80,7 @@ export function Results({ desktop }: { desktop: boolean }) {
       {hasPost && <section class="score-row">
         <div class="card score"><p class="eyebrow">{t({ hi: 'Pehle', en: 'Before' })}</p><p class="big-num">{pre.right}<small>/{pre.total}</small></p></div>
         <div class="card score accent"><p class="eyebrow">{t({ hi: 'Baad mein', en: 'After' })}</p><p class="big-num">{post.right}<small>/{post.total}</small></p></div>
-        <div class="card score"><p class="eyebrow">{t({ hi: 'Spaced checks', en: 'Spaced checks' })}</p>{hasD2 ? <p class="big-num">{d2.right + d3.right + d7.right}<small>/{(s.done.day2 ? d2.total : 0) + (s.done.day3 ? d3.total : 0) + (s.done.day7 ? d7.total : 0)}</small></p> : <p class="muted"><Clock size={14} /> {d2open ? t({ hi: 'Ready hai', en: 'Ready now' }) : due ? new Date(due).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : ''}</p>}</div>
+        <div class="card score"><p class="eyebrow">{t({ hi: 'Spaced checks', en: 'Spaced checks' })}</p>{hasD2 ? <p class="big-num">{d2.right + d3.right + d7.right}<small>/{(s.done.day2 ? d2.total : 0) + (s.done.day3 ? d3.total : 0) + (s.done.day7 ? d7.total : 0)}</small></p> : <p class="muted"><Clock size={14} /> {d2open ? t({ hi: 'Ready hai', en: 'Ready now' }) : due ? new Date(due).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : ''}</p>}</div>
       </section>}
 
       {s.labs && s.done.day7 && <section class="card badge-card"><Trophy size={28} /><div><b>{t({ hi: 'Interview ready: Past perfect', en: 'Interview ready: Past perfect' })}</b><p class="muted">{t({ hi: '7 din baad bhi bolkar sahi. Yeh badge sirf spaced checks ke baad milta hai.', en: 'Still right, out loud, a week later. This badge only comes after the spaced checks.' })}</p></div>
@@ -93,7 +94,7 @@ export function Results({ desktop }: { desktop: boolean }) {
         <div class="row wrap">
           {d2open && rev ? <Btn onClick={() => go(`/learn/${rev.sec}`)}>{t({ hi: '1-minute check shuru karo', en: 'Start the 1-minute check' })}<ChevronRight size={18} /></Btn>
             : rev && <a class="btn primary" href={reminder} target="_blank" rel="noopener"><MessageCircle size={18} />{t({ hi: 'Kal WhatsApp pe yaad dilao', en: 'Remind me on WhatsApp' })}</a>}
-          <Btn kind="secondary" onClick={() => { go('/learn/speak'); }}>{t({ hi: 'Meera ke saath phir practice', en: 'Practise with Meera again' })}</Btn>
+          <Btn kind="secondary" onClick={() => { set(x => { x.pos.speak = 0; }); log('practice_again'); go('/learn/speak'); }}>{t({ hi: 'Meera ke saath phir practice', en: 'Practise with Meera again' })}</Btn>
         </div>
         {s.labs && <div class="plan">
           <p class="goal-q">{t({ hi: 'Pehli baar asli zindagi mein kab bologe?', en: 'Where will you first use it for real?' })}</p>
@@ -121,7 +122,7 @@ export function Results({ desktop }: { desktop: boolean }) {
           <li>{t({ hi: 'Bolne ke points', en: 'Spoken points' })}: {pts('pre')}/6 → {hasPost ? `${pts('post')}/6` : '…'}</li>
           <li>{t({ hi: '"Pata nahi"', en: '"Not sure"' })}: {ns('pre')} → {hasPost ? ns('post') : '…'}</li>
           {s.conf.pre != null && <li>{t({ hi: 'Confidence', en: 'Confidence' })}: {t(confL[s.conf.pre])}{s.conf.post != null ? ` → ${t(confL[s.conf.post])}` : ''}</li>}
-          <li>{t({ hi: 'Samay', en: 'Time' })}: {STAGES.filter(x => s.secTime[x.key]).map(x => `${t(x.title)} ${mins(s.secTime[x.key])}m`).join(' · ')}</li>
+          {STAGES.some(x => s.secTime[x.key]) && <li>{t({ hi: 'Samay', en: 'Time' })}: {STAGES.filter(x => s.secTime[x.key]).map(x => `${t(x.title)} ${mins(s.secTime[x.key])}m`).join(' · ')}</li>}
         </ul>
         <p class="note">{t({ hi: 'Pehle aur baad ke sawaal alag hain par same tarah ke, taaki score yaad se nahi, samajh se aaye.', en: 'Before and after use different questions of the same kind, so the score reflects skill, not memory.' })}</p>
       </details>

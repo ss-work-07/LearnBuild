@@ -22,7 +22,11 @@ describe('stative progressive ("I am having")', () => {
 });
 
 describe('"since" with a length of time', () => {
-  it('since 2 years', () => expect(detectSince('I am working here since 2 years.')).toMatchObject({ wrong: 'since', fix: 'for' }));
+  // The fix must leave a grammatical sentence: "I am working here for 2 years" is still wrong.
+  it('since 2 years, with present continuous', () => expect(detectSince('I am working here since 2 years.')).toMatchObject({ wrong: 'am working here since', fix: 'have been working here for' }));
+  it("contraction: I'm doing MBA since 2 years", () => expect(detectSince("I'm doing MBA since 2 years")).toMatchObject({ wrong: "I'm doing MBA since", fix: 'I have been doing MBA for' }));
+  it('she is living here since 3 years', () => expect(detectSince('She is living here since 3 years')).toMatchObject({ fix: 'has been living here for' }));
+  it('since 2 years, no continuous verb', () => expect(detectSince('I know him since 2 years.')).toMatchObject({ wrong: 'since', fix: 'for' }));
   it('since last three months', () => expect(detectSince('I live in Pune since last three months')).toMatchObject({ wrong: 'since last', fix: 'for the last' }));
   it('since a long... years', () => expect(detectSince('since a couple of years I do this')).toMatchObject({ fix: 'for' }));
   ['I have lived here since 2019.', 'I have worked here for two years.', 'Since college I wanted this.'].forEach(s => it(`no slip: ${s}`, () => expect(detectSince(s)).toBeNull()));
@@ -80,6 +84,6 @@ describe('end-to-end transcripts', () => {
   const later = ['reach', 'get', 'arrive', 'come', 'go', 'enter', 'join', 'leave'];
   it('had went', () => expect(verdictFor(undefined, 'When I reached the cinema, the film had went already.', { first: ['start', 'begin'], later })).toMatchObject({ code: 'form', fix: 'gone' }));
   it('am having', () => expect(detectState('I am having two years of experience in sales.')).toMatchObject({ fix: 'have' }));
-  it('since 2 years', () => expect(detectSince('I am working here since 2 years.')).toMatchObject({ fix: 'for' }));
+  it('since 2 years', () => expect(detectSince('I am working here since 2 years.')).toMatchObject({ fix: 'have been working here for' }));
   it('had joined', () => expect(detectHadOveruse('I had joined Infosys in 2022.')).toMatchObject({ fix: 'joined' }));
 });

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { ChevronRight, Clock, Smartphone, Volume2, Mic, Wrench, BadgeCheck, Check, Users, CalendarPlus } from 'lucide-preact';
 import { SLIPS, UNITS } from '../lib/content';
 import type { SlipId } from '../lib/slips';
-import { useStore, set, t, log, readiness, unitState, nextSection, dueAt, memory, nextReview, topSlip, get, score } from '../lib/store';
+import { useStore, set, t, log, readiness, unitState, nextSection, dueAt, memory, nextReview, topSlip, get, score, unitMins, unitSections } from '../lib/store';
 import { play } from '../lib/audio';
 import { go, canInstall, install, onInstallChange, standalone, shareDiagnostic, downloadPlan, reminderSlots } from '../lib/nav';
 import { Btn, Meera, MemoryCurve, Sentence } from '../components/ui';
@@ -15,7 +15,8 @@ const STATE_L = { none: { hi: 'shuru nahi', en: 'not started' }, started: { hi: 
 
 /** The single next thing to do: the first slip that isn't proven yet and has a step open now. */
 function nextAction(found: SlipId[]) {
-  if (!get().done.fix && topSlip()) return { label: t({ hi: 'Apna jawab phir se bolo, sahi (30 s)', en: 'Say your answer again, fixed (30 s)' }), to: '/learn/fix' };
+  const top = topSlip(), topUnit = top && SLIPS[top.slip].unit;
+  if (!get().done.fix && top && !(topUnit && ['fixed', 'proven'].includes(unitState(topUnit)))) return { label: t({ hi: 'Apna jawab phir se bolo, sahi (30 s)', en: 'Say your answer again, fixed (30 s)' }), to: '/learn/fix' };
   let waiting: number | null = null;
   for (const k of found) {
     const u = SLIPS[k].unit; if (!u || unitState(u) === 'proven') continue;
@@ -71,7 +72,8 @@ export function Home({ desktop }: { desktop: boolean }) {
     return (
       <div class={`home ${desktop ? 'desk' : 'mob'}`}>
         {hero}{how}
-        <p class="note center-note">{t({ hi: 'Pata hai aapko kya seekhna hai?', en: 'Already know what you need?' })} <a href="#/unit/1" class="link">{t({ hi: 'Seedha Unit 1', en: 'Go straight to Unit 1' })}</a></p>
+        {unitState(1) !== 'none' ? <UnitPath id={1} title={t({ hi: 'Aapka Unit 1', en: 'Your Unit 1' })} />
+          : <p class="note center-note">{t({ hi: 'Pata hai aapko kya seekhna hai?', en: 'Already know what you need?' })} <a href="#/unit/1" class="link">{t({ hi: 'Seedha Unit 1', en: 'Go straight to Unit 1' })}</a></p>}
       </div>
     );
   }
@@ -93,7 +95,7 @@ export function Home({ desktop }: { desktop: boolean }) {
         {planned && <p class="hero-plan"><Clock size={14} /> {t({ hi: 'Aapka plan', en: 'Your plan' })}: {new Date(planned.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}, {t(ANCHOR_L[planned.anchor])}</p>}
         <div class="hero-actions">
           {na?.to ? <Btn onClick={() => go(na.to)}>{na.label}<ChevronRight size={18} /></Btn>
-            : na?.waiting ? <span class="meta strong"><Clock size={14} />{t({ hi: 'Agla proof check', en: 'Next proof check' })}: {new Date(na.waiting).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</span>
+            : na?.waiting ? <span class="meta strong"><Clock size={14} />{t({ hi: 'Agla check', en: 'Next check' })}: {new Date(na.waiting).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}</span>
             : <Btn onClick={() => go('/report')}>{t({ hi: 'Report dekho', en: 'See your report' })}<ChevronRight size={18} /></Btn>}
         </div>
       </div>
@@ -119,7 +121,7 @@ export function Home({ desktop }: { desktop: boolean }) {
   const units = (
     <section class="card units">
       <p class="eyebrow">{t({ hi: 'Saare units', en: 'All units' })}</p>
-      {UNITS.map(u => <a class="unit-link" href={`#/unit/${u.id}`}><span><b>{t(u.title)}</b><small>{u.mins} min · {t(STATE_L[unitState(u.id)])}</small></span><ChevronRight size={16} /></a>)}
+      {UNITS.map(u => <a class="unit-link" href={`#/unit/${u.id}`}><span><b>{t(u.title)}</b><small>{unitMins(u.id)} min · {t(STATE_L[unitState(u.id)])}</small></span><ChevronRight size={16} /></a>)}
       <p class="muted">{t({ hi: 'Agla: "since 2 years" → "for 2 years". Report mein "Mujhe chahiye" dabao, demand se order tay hota hai.', en: 'Next: "since 2 years" → "for 2 years". Tap "I need this" in your report: demand sets the order.' })}</p>
     </section>
   );
@@ -171,7 +173,8 @@ function ModuleHome({ desktop }: { desktop: boolean }) {
         <div class="hero-actions">
           {nx ? <Btn onClick={() => go(`/learn/${nx}`)}>{started ? t({ hi: 'Jaari rakho', en: 'Continue' }) : t({ hi: 'Shuru karo', en: 'Start' })}: {t(ALL_STAGES.find(x => x.key === nx)!.title)}<ChevronRight size={18} /></Btn>
             : <Btn onClick={() => go('/results')}>{t({ hi: 'Result dekho', en: 'See your result' })}<ChevronRight size={18} /></Btn>}
-          {!s.done.post && <span class="meta"><Clock size={14} />{t({ hi: 'Lagbhag 18 min · phir 1 min kal', en: 'About 18 min · then 1 min tomorrow' })}</span>}
+          {!s.done.post && (() => { const left = unitSections(1).filter(k => ['pre', 'learn', 'speak', 'post'].includes(k) && !s.done[k]).reduce((n, k) => n + (ALL_STAGES.find(x => x.key === k)?.mins || 0), 0);
+            return <span class="meta"><Clock size={14} />{t({ hi: `Lagbhag ${left} min · phir 1 min kal`, en: `About ${left} min · then 1 min tomorrow` })}</span>; })()}
         </div>
       </div>
       <div class="hero-chat">
@@ -182,7 +185,7 @@ function ModuleHome({ desktop }: { desktop: boolean }) {
     </section>
   );
   const result = s.done.post && (
-    <section class="card stat"><p class="eyebrow">{t({ hi: 'Pre-test → post-test', en: 'Pre-test → post-test' })}</p>
+    <section class="card stat"><p class="eyebrow">{t({ hi: 'Quick check → final check', en: 'Quick check → final check' })}</p>
       <p class="big-num">{pre.right} → {post.right}<small> / {post.total}</small></p>
       <a href="#/results" class="link">{t({ hi: 'Poora result', en: 'Full result' })} <ChevronRight size={14} /></a></section>
   );

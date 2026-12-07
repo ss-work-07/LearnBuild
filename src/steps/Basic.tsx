@@ -81,7 +81,7 @@ export function Blank({ step, act, fb, record, next }: StepProps<Of<'blank'>>) {
   const [tries, setTries] = useState(0);
   const [done, setDone] = useState(false);
   const check = () => {
-    const r = checkBlank(v, step.accept); const n = tries + 1; setTries(n);
+    const r = checkBlank(v, step.accept, step.verb); const n = tries + 1; setTries(n);
     if (r.code === 'ok') { setDone(true); buzz('ok'); record({ a: v, ok: n === 1, tries: n }); fb({ kind: 'ok', title: t(MSG.ok.t), body: t(MSG.ok.m) }); return; }
     buzz('bad');
     if (n >= 2) { setDone(true); record({ a: v, ok: false, code: r.code, tries: n }); fb({ kind: 'bad', title: t({ hi: 'Koi baat nahi', en: 'No problem' }), body: `${msg(r.code, r.v, r.fix)} ${t({ hi: 'Sahi jawab:', en: 'Answer:' })} ${step.accept[0]}` }); }
@@ -90,7 +90,7 @@ export function Blank({ step, act, fb, record, next }: StepProps<Of<'blank'>>) {
   useEffect(() => {
     if (step.test) act({ label: t(NEXT), disabled: !v.trim() && !ns, hint: t({ hi: 'Jawab likho ya "Pata nahi" chuno', en: 'Type an answer or choose "Not sure"' }), onClick: () => {
       if (ns) record({ a: '(not sure)', ok: false });
-      else { const r = checkBlank(v, step.accept); record({ a: v, ok: r.code === 'ok', code: r.code }); }
+      else { const r = checkBlank(v, step.accept, step.verb); record({ a: v, ok: r.code === 'ok', code: r.code }); }
       next();
     } });
     else act(done ? { label: t(CONT), onClick: next } : { label: t(CHECK), disabled: !v.trim(), onClick: check });
@@ -123,7 +123,8 @@ export function Rows({ step, act, fb, record, next, desktop }: StepProps<Of<'row
     setSt(n); fb(null);
   };
   const all = st.every(s => s.ok);
-  useEffect(() => { act({ label: t(CONT), disabled: !all, hint: t({ hi: 'Har sawaal ka jawab do', en: 'Answer each one' }), onClick: next }); }, [all]);
+  const tried = st.every(s => s.ok || s.bad.length > 0);
+  useEffect(() => { act({ label: t(CONT), disabled: !all, hint: tried ? t({ hi: 'Jo ✕ hai, use phir se chuno', en: 'Choose again where you see ✕' }) : t({ hi: 'Har sawaal ka jawab do', en: 'Answer each one' }), onClick: next }); }, [all, tried]);
   useEffect(() => { prefetch(step.rows.map(r => r.say!).filter(Boolean)); }, []);
   return (
     <div>
@@ -272,7 +273,7 @@ export function Teach({ step, act, next }: StepProps<Of<'teach'>>) {
 }
 
 /* ---------- tap tiles to build a sentence ---------- */
-const fmt = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/\bhr\b/, 'HR').replace(/\bcv\b/, 'CV').replace(/\brahul\b/g, 'Rahul') + '.';
+const fmt = (s: string) => s + '.';   // tiles carry their own capitals
 export function Build({ step, act, fb, record, next }: StepProps<Of<'build'>>) {
   const [pick, setPick] = useState<number[]>([]);
   const [tries, setTries] = useState(0);
@@ -282,7 +283,7 @@ export function Build({ step, act, fb, record, next }: StepProps<Of<'build'>>) {
     const n = tries + 1; setTries(n);
     if ([step.target, ...step.alt].includes(s)) { setDone(true); buzz('ok'); record({ a: s, ok: n === 1, tries: n }); fb({ kind: 'ok', title: t(MSG.ok.t), body: t({ hi: 'HR ne CV pehle hi padh liya tha, Rahul baad mein baitha.', en: 'The HR manager read the CV first; Rahul sat down later.' }) }); return; }
     buzz('bad');
-    const why = pick.some(k => step.tiles[k] === 'has') ? t(MSG.has.m) : t({ hi: 'Order dobara dekho. "when rahul sat down" se shuru karo, phir batao kya ho chuka tha.', en: 'Check the order. Start with "when rahul sat down", then say what was already done.' });
+    const why = pick.some(k => step.tiles[k] === 'has') ? t(MSG.has.m) : t({ hi: 'Order dobara dekho. "When Rahul sat down" se shuru karo, phir batao kya ho chuka tha.', en: 'Check the order. Start with "When Rahul sat down", then say what was already done.' });
     if (n >= 3) { setDone(true); record({ a: s, ok: false, tries: n }); fb({ kind: 'bad', title: t({ hi: 'Koi baat nahi', en: 'No problem' }), body: `${t({ hi: 'Sahi sentence:', en: 'Correct sentence:' })} ${fmt(step.target)}` }); }
     else fb({ kind: 'bad', title: t({ hi: 'Almost! Ek baar aur', en: 'Almost! Try once more' }), body: why });
   };
@@ -306,7 +307,7 @@ export function Fix({ step, act, fb, record, next }: StepProps<Of<'fix'>>) {
   const [miss, setMiss] = useState<number[]>([]);
   const [bad, setBad] = useState<number[]>([]);
   const [done, setDone] = useState(false);
-  useEffect(() => { act({ label: t(CONT), disabled: !done, hint: t({ hi: 'Galat word dhundo', en: 'Find the wrong word' }), onClick: next }); }, [done]);
+  useEffect(() => { act({ label: t(CONT), disabled: !done, hint: found ? t({ hi: 'Sahi word chuno', en: 'Choose the right word' }) : t({ hi: 'Galat word dhundo', en: 'Find the wrong word' }), onClick: next }); }, [done, found]);
   return (
     <div>
       <h2>{t({ hi: 'Galti dhundo', en: 'Find the mistake' })}</h2>
@@ -322,7 +323,7 @@ export function Fix({ step, act, fb, record, next }: StepProps<Of<'fix'>>) {
         <div class="opts three">{step.fix.map((o, k) => <button class={`opt ${bad.includes(k) ? 'bad' : ''}`} onClick={() => {
           if (k === step.fixAns) { setDone(true); buzz('ok'); record({ a: o, ok: !miss.length && !bad.length }); fb({ kind: 'ok', title: t(MSG.ok.t), body: 'go, went, gone → had gone' }); }
           else { setBad([...bad, k]); buzz('bad'); fb({ kind: 'bad', title: t({ hi: 'Ek baar aur', en: 'Once more' }), body: t({ hi: '"had" ke baad 3rd form: go, went, ...?', en: 'After "had", the 3rd form: go, went, ...?' }) }); }
-        }}>had {o}</button>)}</div>
+        }}>{o}</button>)}</div>
       </>}
       {done && <div class="card"><Line id={step.say} /></div>}
     </div>
@@ -360,13 +361,13 @@ export function Intro({ step, act, next }: StepProps<Of<'intro'>>) {
   const slip = SLIPS[u.slip];
   return (
     <div class="intro">
-      <p class="eyebrow">{get().preview ? t(u.title) : 'Past perfect'}</p>
+      <p class="eyebrow">{get().preview || step.unit === 2 ? t(u.title) : 'Past perfect'}</p>
       <h2>{fromPre ? t({ hi: 'Quick check mein aapne yeh kaha tha', en: 'In the quick check, you said' }) : ev ? t({ hi: 'Mock interview mein aapne yeh kaha tha', en: 'In your mock interview, you said' }) : t({ hi: 'Interviewer yeh turant notice karte hain', en: 'Interviewers notice this straight away' })}</h2>
       {ev ? <Said ev={ev} /> : <p class="slip-ex"><s>{slip.wrong}</s><br /><b>{slip.right}</b></p>}
       <div class="card objective">
         <p class="eyebrow">{t({ hi: 'Aapka lakshya', en: 'Your goal' })}</p>
         <p>{t(step.objective)}</p>
-        <ol class="obj-steps"><li>{t({ hi: 'Samjho (2 min)', en: 'Understand (2 min)' })}</li><li>{t({ hi: 'Practice, bolkar (6 min)', en: 'Practise out loud (6 min)' })}</li><li>{t({ hi: 'Check (2 min)', en: 'Check (2 min)' })}</li><li>{t({ hi: 'Day 7 proof (1 min)', en: 'Day-7 proof (1 min)' })}</li></ol>
+        <ol class="obj-steps"><li>{t({ hi: 'Samjho (2 min)', en: 'Understand (2 min)' })}</li><li>{t({ hi: 'Practice, bolkar (6 min)', en: 'Practise out loud (6 min)' })}</li><li>{t({ hi: 'Check (2 min)', en: 'Check (2 min)' })}</li><li>{step.unit === 1 && !get().preview ? t({ hi: 'Kal ka check (1 min)', en: 'Next-day check (1 min)' }) : t({ hi: 'Day 7 proof (1 min)', en: 'Day-7 proof (1 min)' })}</li></ol>
       </div>
     </div>
   );

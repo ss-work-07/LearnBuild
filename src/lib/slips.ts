@@ -47,7 +47,18 @@ export function detectSince(text: string): Hit | null {
     if (!NUM.test(c[j] || '')) continue;
     let k = j + 1; while (['of', 'half', 'couple', 'few', 'more', 'and', 'a'].includes(c[k])) k++;
     if (!UNIT.test(c[k] || '')) continue;
-    return { at: i, len: j - i, wrong: w.slice(i, j).join(' '), fix: last ? 'for the last' : 'for' };
+    const fr = last ? 'for the last' : 'for';
+    // "I am doing MBA since 2 years": swapping only the preposition leaves "I am doing MBA for 2 years", still wrong.
+    // With am/is/are + -ing before it, the fix covers the verb too: "have been doing MBA for".
+    for (let b = i - 1; b >= Math.max(0, i - 7); b--) {
+      const m = c[b].match(/^([a-z]+)'(m|s|re)$/), be = m ? (m[2] === 'm' ? 'am' : m[2] === 's' ? 'is' : 'are') : c[b];
+      if (!['am', 'is', 'are'].includes(be)) continue;
+      if (!/ing$/.test(c[b + 1] || '') || STATIVE[c[b + 1]]) break;   // stative "-ing" is the other slip; leave it to detectState
+      const subj = m ? w[b].slice(0, w[b].indexOf("'")) + ' ' : '';
+      const mid = w.slice(b + 1, i).join(' ');
+      return { at: b, len: j - b, wrong: w.slice(b, j).join(' '), fix: `${subj}${be === 'is' ? 'has' : 'have'} been ${mid} ${fr}` };
+    }
+    return { at: i, len: j - i, wrong: w.slice(i, j).join(' '), fix: fr };
   }
   return null;
 }

@@ -46,6 +46,11 @@ export function App() {
     if (c && c !== s.cohort) { set(x => { x.cohort = c.slice(0, 24); }); log('cohort_join', { c }); }
     if (route === '/learn/diag' && !s.onboarded && !s.via) { set(x => { x.via = c ? 'batch' : 'link'; }); log('link_open', { c: !!c }); }
   }, []);
+  // A batch link, or any interview-mode page, means the product preview: the mock interview is the front door there.
+  useEffect(() => {
+    const c = new URLSearchParams(location.search).get('c');
+    if (!s.preview && (c || /^\/(learn\/(diag|fix|u2)|report|unit\/2)/.test(route))) { set(x => { x.preview = true; }); log('preview_auto', { route, c: !!c }); }
+  }, [route]);
   useEffect(() => { if (route === '/learn/ch') location.replace('#/learn/diag'); }, [route]);   // old challenge links
   if (route === '/tpo') return <div class="app first-run"><main class="desk-main"><Tpo desktop={desktop} /></main></div>;
   if (!s.onboarded && !route.startsWith('/settings')) return <div class="app first-run"><Onboarding desktop={desktop} /></div>;
