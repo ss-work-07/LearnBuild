@@ -1,4 +1,4 @@
-﻿import { guard, json } from './_lib/guard.js';
+import { guard, json } from './_lib/guard.js';
 
 // POST /api/transcribe  { audio: base64 WAV (8 kHz mono, silence trimmed), mime, question, lang }
 // Gemini does ONE job here: write down exactly what the learner said, without fixing it.
@@ -9,7 +9,7 @@
 export const maxDuration = 30;
 
 // What the answer is practising. Only the transcript is ever scored (by the app's own checker); the suggestion
-// and tip must match the skill, or Gemini would "fix" an "I haveâ€¦" answer by adding "had".
+// and tip must match the skill, or Gemini would "fix" an "I have…" answer by adding "had".
 const FOCUS = {
   pp: { topic: 'the past perfect (had + 3rd form)', fix: 'uses had + 3rd form for the action that happened first, and simple past for the later one' },
   state: { topic: 'state verbs: "I have / I know", not "I am having / I am knowing"', fix: 'uses "have/has/know" instead of "am/is/are having/knowing"' },

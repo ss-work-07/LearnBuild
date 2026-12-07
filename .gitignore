@@ -6,6 +6,3 @@ dist
 .vercel
 audio-raw
 .run-audio.mjs
-
-.vercel
-.env*

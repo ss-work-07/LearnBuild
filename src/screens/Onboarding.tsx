@@ -30,7 +30,7 @@ export function Onboarding({ desktop }: { desktop: boolean }) {
         {k === 0 && <div class="ob-step">
           {/* Shown in both languages on purpose: the learner hasn't chosen yet. */}
           <h1>Which language should we explain in?</h1>
-          <p class="lead">Samjhana kis bhasha mein?</p>
+          <p class="lead">Hum kis bhasha mein samjhaayein?</p>
           <div class="choice-cards" role="radiogroup" aria-label="Explanation language">
             {LANGS.map(l => (
               <button role="radio" aria-checked={s.lang === l.id} class={`choice-card ${s.lang === l.id ? 'on' : ''}`}
