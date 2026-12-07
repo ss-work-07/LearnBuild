@@ -3,6 +3,7 @@ import { House, FileText, ChartColumn, Settings as Cog, Languages } from 'lucide
 import type { Section } from './lib/content';
 import { useStore, set, t, log, ROUTABLE } from './lib/store';
 import { checkHealth } from './lib/api';
+import { toTop } from './lib/scroll';
 import { Logo } from './components/ui';
 import { Player } from './screens/Player';
 import { Home } from './screens/Home';
@@ -18,7 +19,7 @@ export { go } from './lib/nav';
 function useRoute() {
   const read = () => (location.hash.replace(/^#/, '') || '/');
   const [r, setR] = useState(read());
-  useEffect(() => { const f = () => { setR(read()); window.scrollTo(0, 0); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => { const f = () => { setR(read()); toTop(); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   return r;
 }
 function useMedia(q: string) {

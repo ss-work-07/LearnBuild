@@ -7,6 +7,7 @@ import { verdictFor as checkWith, detectSince, diagnose } from '../lib/slips';
 import { Recorder, play, buzz, prefetch } from '../lib/audio';
 import { transcribe, aiStatus, onAiStatus, AiError } from '../lib/api';
 import { putClip } from '../lib/idb';
+import { glideTo } from '../lib/scroll';
 import { t, get, set, log } from '../lib/store';
 import { Line, Meera, Timeline } from '../components/ui';
 import type { StepProps } from './types';
@@ -110,7 +111,7 @@ export function Speak({ step, sec, act, fb, record, next, desktop }: StepProps<S
     if (showModel) { const k = modelTries + 1; setModelTries(k); if (isRight(v) || k >= 2) setAfterModel(true); }
     setText(said); setVerdict(v); setPhase('heard');
     // Keep the retry mic and the feedback card in view together (the action dock covers the bottom).
-    setTimeout(() => document.querySelector('.mic-zone, .typebox')?.scrollIntoView({ block: 'end' }), 60);
+    setTimeout(() => glideTo(document.querySelector('.mic-zone, .typebox')), 60);
     const n = tries + 1; setTries(n);
     if (step.test) { fb(null); return; }                       // tests: no feedback, scored on Next
     if (isRight(v)) {

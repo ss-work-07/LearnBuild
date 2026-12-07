@@ -11,6 +11,7 @@ import type { Action, Feedback, StepProps } from '../steps/types';
 import { Choice, Blank, Rows, Story, Teach, Build, Fix, Conf, Card, Intro } from '../steps/Basic';
 import { Speak } from '../steps/Speak';
 import { go } from '../lib/nav';
+import { toTop, smoothContainer } from '../lib/scroll';
 
 const VIEWS: Record<Step['kind'], (p: StepProps<any>) => preact.JSX.Element> = { choice: Choice, blank: Blank, rows: Rows, story: Story, intro: Intro, card: Card, teach: Teach, build: Build, fix: Fix, conf: Conf, speak: Speak };
 const isTest = (sec: Section) => !['learn', 'speak', 'u2learn', 'u2speak', 'fix'].includes(sec);
@@ -27,10 +28,13 @@ export function Player({ sec, desktop }: { sec: Section; desktop: boolean }) {
   const [sheet, setSheet] = useState(false);
   const t0 = useRef(Date.now());
   const enter = useRef(Date.now());
+  const body = useRef<HTMLDivElement>(null);
+  // Laptop: the lesson column is its own scroll area, so it gets its own smooth scroll (re-made per step).
+  useEffect(() => desktop ? smoothContainer(body.current) : undefined, [i, sec, desktop]);
   const stage = ALL_STAGES.find(x => x.key === sec)!;
   const u2 = unitOf(sec)?.id === 2;
 
-  useEffect(() => { t0.current = Date.now(); setFeedback(null); window.scrollTo(0, 0); document.querySelector('.player-body')?.scrollTo(0, 0); }, [i, sec]);
+  useEffect(() => { t0.current = Date.now(); setFeedback(null); toTop(); document.querySelector('.player-body')?.scrollTo(0, 0); }, [i, sec]);
   // Per-step entry, tagged with its Gagné event(s): lets us see where in the 9 events learners drop off.
   useEffect(() => { if (step) log('step_enter', { sec, id: step.id, i, g: GAGNE[step.id] ?? SEC_GAGNE[sec] ?? null }); }, [i, sec]);
   useEffect(() => { enter.current = Date.now(); log('section_enter', { sec, i }); return () => { stop(); set(x => { x.secTime[sec] = (x.secTime[sec] || 0) + (Date.now() - enter.current); }); }; }, [sec]);
@@ -86,7 +90,7 @@ export function Player({ sec, desktop }: { sec: Section; desktop: boolean }) {
 
       <div class="player-main">
         <div class="player-col">
-        <div class="player-body" key={`${sec}-${i}`}>
+        <div class="player-body" key={`${sec}-${i}`} ref={body}>
           <div class="step-in">
             {/^R[MFD]$/.test(step.id) && <div class="callout mastery"><Repeat size={16} /><p>{t({ hi: 'Isi type ka ek aur sawaal. Ek baar aur karne se yaad pakka hota hai.', en: 'One more of this kind. Doing it once more makes it stick.' })}</p></div>}
             {sec === 'diag' && i === 0 && <div class="callout"><p>{t({ hi: 'Meera 5 interview sawaal poochhegi. Jaise asli interview mein bologe, waise bolo. Hum sirf grammar sunte hain, accent kabhi nahi. Abhi koi feedback nahi; end mein aapki report.', en: 'Meera will ask 5 interview questions. Answer as you would in a real interview. We only listen for grammar, never accent. No feedback yet: your report comes at the end.' })}</p></div>}
