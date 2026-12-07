@@ -222,18 +222,3 @@ Before testing with real learners, I ran two rounds of **simulated** think-aloud
 | Typing wasn't remembered on a shared phone; the first tap on "Check" was lost when the keyboard closed. | Typing is remembered; the button keeps the tap. |
 | Hinglish mixed *aap* with *-oge/ho*; some lines read machine-translated. | One register (*aap … -enge/hain*); lines rewritten. |
 | (Product preview) The mock-interview report told a student her *had* was correct when one answer had *"after that I had made…"*, and the placement dashboard showed her "100% ready" with a slip still open. | Plain sequences ("after that", "then") now count as overuse, and two more interview questions listen for it; readiness counts every slip heard, including ones without a unit yet. A report must never tell an officer something false. |
-
-### 10b. Real learner session: not yet done
-
-I have not yet tested with a real learner at this level, so nothing above is evidence that real learners learn. The next step is a session run exactly as in TESTING.md (think-aloud, no help, the next-day check, and the no-app interview: "Tell me about a time you were late"). It would look first at what the simulations flagged as the weakest point: whether the learner holds back *had* when telling events in order ("…and then…"), and whether they produce irregular 3rd forms (*gone*, *paid*) without a prompt. Before quoting any spoken score, I would also check Gemini's transcripts against a human transcript (TESTING.md §B).
-
-**Changes already made after two expert reviews (before learner testing):**
-- A rule that pushed overuse → the past-moment rule plus a "when NOT" step.
-- A tap-only quiz → speaking with Meera as the main activity.
-- Browser speech recognition hid *had went* → word-for-word transcription, scored by our own checker.
-- The post-test copied a lesson sentence → zero overlap, parallel A/B forms.
-- One item per skill → three.
-- Colour-only cues → numbered marks.
-- A results page that looked like a dashboard → it now opens with their own before/after sentence.
-
----
