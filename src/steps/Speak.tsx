@@ -157,7 +157,7 @@ export function Speak({ step, sec, act, fb, record, next, desktop }: StepProps<S
     } else {
       act({ label: t({ hi: 'Aage badho', en: 'Continue' }), disabled: !(solved || afterModel), hint: showModel ? t({ hi: 'Model sentence ek baar khud bolo', en: 'Say the model sentence once yourself' }) : tries > 0 ? t({ hi: 'Theek karke phir check karo', en: 'Fix it and check again' }) : t({ hi: 'Pehle Meera ko jawab do', en: 'Answer Meera first' }), onClick: next });
     }
-  }, [phase, verdict, solved, showModel, afterModel, typed, tries]);
+  }, [phase, verdict, solved, showModel, afterModel, typed, tries, get().lang]);
 
   return (
     <div class="speak">

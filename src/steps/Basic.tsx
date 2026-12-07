@@ -59,7 +59,7 @@ export function Choice({ step, act, fb, record, next, desktop }: StepProps<Of<'c
       record({ a: sel === -1 ? '(not sure)' : step.opts[sel!].t, ok: sel === step.ans }); next();
     } });
     else act({ label: t(CONT), disabled: !done, hint: t({ hi: 'Sahi option chuno', en: 'Choose the right option' }), onClick: next });
-  }, [sel, done]);
+  }, [sel, done, get().lang]);
   const cls = (k: number) => step.test ? (sel === k ? 'sel' : '') : done && k === step.ans ? 'ok' : bad.includes(k) ? 'bad' : '';
   return (
     <div>
@@ -94,7 +94,7 @@ export function Blank({ step, act, fb, record, next }: StepProps<Of<'blank'>>) {
       next();
     } });
     else act(done ? { label: t(CONT), onClick: next } : { label: t(CHECK), disabled: !v.trim(), onClick: check });
-  }, [v, ns, done, tries]);
+  }, [v, ns, done, tries, get().lang]);
   return (
     <div>
       <Stem step={step} />
@@ -124,7 +124,7 @@ export function Rows({ step, act, fb, record, next, desktop }: StepProps<Of<'row
   };
   const all = st.every(s => s.ok);
   const tried = st.every(s => s.ok || s.bad.length > 0);
-  useEffect(() => { act({ label: t(CONT), disabled: !all, hint: tried ? t({ hi: 'Jahan ↺ hai, wahan phir se chuno', en: 'Choose again where you see ↺' }) : t({ hi: 'Har sawaal ka jawab do', en: 'Answer each one' }), onClick: next }); }, [all, tried]);
+  useEffect(() => { act({ label: t(CONT), disabled: !all, hint: tried ? t({ hi: 'Jahan ↺ hai, wahan phir se chuno', en: 'Choose again where you see ↺' }) : t({ hi: 'Har sawaal ka jawab do', en: 'Answer each one' }), onClick: next }); }, [all, tried, get().lang]);
   useEffect(() => { prefetch(step.rows.map(r => r.say!).filter(Boolean)); }, []);
   return (
     <div>
@@ -166,7 +166,7 @@ export function Story({ step, act, fb, record, next }: StepProps<Of<'story'>>) {
     else { setBad([...bad, k]); buzz('bad'); fb({ kind: 'bad', title: t({ hi: 'Ek baar aur', en: 'Once more' }), body: t(step.bad) }); }
   };
   useKeys(step.opts.length, pick);
-  useEffect(() => { act({ label: t(CONT), disabled: !done, hint: t({ hi: 'Neeche wale sawaal ka jawab do', en: 'Answer the question below' }), onClick: next }); }, [done]);
+  useEffect(() => { act({ label: t(CONT), disabled: !done, hint: t({ hi: 'Neeche wale sawaal ka jawab do', en: 'Answer the question below' }), onClick: next }); }, [done, get().lang]);
   return (
     <div>
       <div class="story-head">
@@ -193,7 +193,7 @@ export function Story({ step, act, fb, record, next }: StepProps<Of<'story'>>) {
 
 /* ---------- a generic teaching card (Unit 2 onwards: content, not code) ---------- */
 export function Card({ step, act, next }: StepProps<Of<'card'>>) {
-  useEffect(() => { act({ label: t(CONT), onClick: next }); }, []);
+  useEffect(() => { act({ label: t(CONT), onClick: next }); }, [get().lang]);
   return (
     <div>
       <p class="eyebrow">{t(step.eyebrow)}</p>
@@ -208,7 +208,7 @@ export function Card({ step, act, next }: StepProps<Of<'card'>>) {
 
 /* ---------- teaching screens ---------- */
 export function Teach({ step, act, next }: StepProps<Of<'teach'>>) {
-  useEffect(() => { act({ label: step.view === 'recap' ? t({ hi: 'Final check shuru karo', en: 'Start the final check' }) : t(CONT), onClick: next }); }, []);
+  useEffect(() => { act({ label: step.view === 'recap' ? t({ hi: 'Final check shuru karo', en: 'Start the final check' }) : t(CONT), onClick: next }); }, [get().lang]);
   const hi = get().lang === 'hi';
   if (step.view === 'rule') return (
     <div>
@@ -291,7 +291,7 @@ export function Build({ step, act, fb, record, next }: StepProps<Of<'build'>>) {
     if (n >= 3) { setDone(true); record({ a: s, ok: false, tries: n }); fb({ kind: 'bad', title: t({ hi: 'Koi baat nahi', en: 'No problem' }), body: `${t({ hi: 'Sahi sentence:', en: 'Correct sentence:' })} ${fmt(step.target)}` }); }
     else fb({ kind: 'bad', title: t({ hi: 'Almost! Ek baar aur', en: 'Almost! Try once more' }), body: why });
   };
-  useEffect(() => { act(done ? { label: t(CONT), onClick: next } : { label: t(CHECK), disabled: pick.length < 4, hint: t({ hi: 'Words tap karo', en: 'Tap the words' }), onClick: check }); }, [pick, done, tries]);
+  useEffect(() => { act(done ? { label: t(CONT), onClick: next } : { label: t(CHECK), disabled: pick.length < 4, hint: t({ hi: 'Words tap karo', en: 'Tap the words' }), onClick: check }); }, [pick, done, tries, get().lang]);
   return (
     <div>
       <h2>{t({ hi: 'Sentence banao', en: 'Build the sentence' })}</h2>
@@ -311,7 +311,7 @@ export function Fix({ step, act, fb, record, next }: StepProps<Of<'fix'>>) {
   const [miss, setMiss] = useState<number[]>([]);
   const [bad, setBad] = useState<number[]>([]);
   const [done, setDone] = useState(false);
-  useEffect(() => { act({ label: t(CONT), disabled: !done, hint: found ? t({ hi: 'Sahi word chuno', en: 'Choose the right word' }) : t({ hi: 'Galat word dhundo', en: 'Find the wrong word' }), onClick: next }); }, [done, found]);
+  useEffect(() => { act({ label: t(CONT), disabled: !done, hint: found ? t({ hi: 'Sahi word chuno', en: 'Choose the right word' }) : t({ hi: 'Galat word dhundo', en: 'Find the wrong word' }), onClick: next }); }, [done, found, get().lang]);
   return (
     <div>
       <h2>{t({ hi: 'Galti dhundo', en: 'Find the mistake' })}</h2>
@@ -338,7 +338,7 @@ export function Fix({ step, act, fb, record, next }: StepProps<Of<'fix'>>) {
 export function Conf({ step, act, next }: StepProps<Of<'conf'>>) {
   const [sel, setSel] = useState<number | null>(null);
   useKeys(3, setSel);
-  useEffect(() => { act({ label: t(NEXT), disabled: sel === null, onClick: () => { const k = step.id === 'confPre' ? 'pre' : 'post'; set(s => { s.conf[k] = sel!; }); next(); } }); }, [sel]);
+  useEffect(() => { act({ label: t(NEXT), disabled: sel === null, onClick: () => { const k = step.id === 'confPre' ? 'pre' : 'post'; set(s => { s.conf[k] = sel!; }); next(); } }); }, [sel, get().lang]);
   return (
     <div>
       <p class="eyebrow">{t({ hi: 'Ek aakhri sawaal', en: 'One last question' })}</p>
@@ -355,7 +355,7 @@ export function Conf({ step, act, next }: StepProps<Of<'conf'>>) {
    2 State the objective, including how and when it will be checked (day 7, new questions).
    3 Recall: "how would you say it now?" is answered by the unit's first practice; here we show what they said before. */
 export function Intro({ step, act, next }: StepProps<Of<'intro'>>) {
-  useEffect(() => { act({ label: t({ hi: 'Shuru karte hain', en: "Let's start" }), onClick: next }); }, []);
+  useEffect(() => { act({ label: t({ hi: 'Shuru karte hain', en: "Let's start" }), onClick: next }); }, [get().lang]);
   const u = UNITS.find(x => x.id === step.unit)!;
   const pr = profile()?.[u.slip];
   const fromDiag = pr?.status === 'slip' ? pr.evidence.find(e => e.hit || e.verdict) : undefined;

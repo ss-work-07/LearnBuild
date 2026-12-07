@@ -36,18 +36,26 @@ export async function POST(req: Request) {
   const question = String(body?.question || '').slice(0, 300);
   const focus: keyof typeof FOCUS = body?.focus in FOCUS ? body.focus : 'pp';
 
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-  const generationConfig: Record<string, unknown> = {
-    temperature: 0,
-    maxOutputTokens: 400,
-    responseMimeType: 'application/json',
-    responseSchema: {
-      type: 'OBJECT',
-      properties: { transcript: { type: 'STRING' }, corrected: { type: 'STRING' }, tip: { type: 'STRING' } },
-      required: ['transcript', 'corrected', 'tip'],
-    },
+  // Gemini is sometimes slow or overloaded (in testing, 2 of 8 identical calls timed out or errored). So each call gets a
+  // time limit, and a slow, failed or rate-limited call is retried once on a lighter model with its own quota, all inside
+  // Vercel's 30 s function limit.
+  const PRIMARY = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const BACKUP = process.env.GEMINI_BACKUP_MODEL || 'gemini-3.5-flash-lite';
+  const BUDGET_MS = 26000, FIRST_TRY_MS = 12000;
+  const configFor = (model: string) => {
+    const c: Record<string, unknown> = {
+      temperature: 0,
+      maxOutputTokens: 400,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: { transcript: { type: 'STRING' }, corrected: { type: 'STRING' }, tip: { type: 'STRING' } },
+        required: ['transcript', 'corrected', 'tip'],
+      },
+    };
+    if (/2\.5-flash/.test(model)) c.thinkingConfig = { thinkingBudget: 0 }; // fast + cheap; only some models accept this
+    return c;
   };
-  if (/2\.5-flash/.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 }; // fast + cheap; only some models accept this
 
   const f = FOCUS[focus];
   // The question is context for the tip only. Scored items send none: a scene description lets the model "hear" the
@@ -60,22 +68,31 @@ ${question ? `They were asked: "${question}".\n` : ''}1. "transcript": write EXA
 2. "corrected": ${f.fix ? `their sentence with the smallest change that ${f.fix}. Keep their words.` : 'return "".'}
 3. "tip": ${f.fix ? `at most 20 words in ${LANG[lang]}. Praise one specific thing they did well. Never comment on accent or pronunciation.` : 'return "".'}`;
 
-  try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: instruction }, { inlineData: { mimeType: 'audio/wav', data: audio } }] }],
-        generationConfig,
-      }),
-    });
-    if (r.status === 429) return json({ error: 'AI busy' }, 429);
-    if (!r.ok) { console.error('gemini', r.status, (await r.text()).slice(0, 300)); return json({ error: 'AI error' }, 502); }
-    const j: any = await r.json();
-    const out = JSON.parse(j?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-    return json({ transcript: String(out.transcript || '').trim(), corrected: String(out.corrected || ''), tip: String(out.tip || '') });
-  } catch (e) {
-    console.error('transcribe failed', e);
-    return json({ error: 'AI unavailable' }, 502);
-  }
+  type Try = { ok: true; out: any } | { ok: false; status: number };
+  const attempt = async (model: string, ms: number): Promise<Try> => {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: instruction }, { inlineData: { mimeType: 'audio/wav', data: audio } }] }],
+          generationConfig: configFor(model),
+        }),
+      });
+      if (!r.ok) { console.error('gemini', model, r.status, (await r.text()).slice(0, 300)); return { ok: false, status: r.status }; }
+      const j: any = await r.json();
+      return { ok: true, out: JSON.parse(j?.candidates?.[0]?.content?.parts?.[0]?.text || '{}') };
+    } catch (e) {
+      console.error('gemini', model, ctl.signal.aborted ? `timed out after ${ms} ms` : e);
+      return { ok: false, status: ctl.signal.aborted ? 504 : 502 };
+    } finally { clearTimeout(tm); }
+  };
+
+  const t0 = Date.now();
+  let res = await attempt(PRIMARY, FIRST_TRY_MS);
+  if (!res.ok && BACKUP && BACKUP !== PRIMARY) res = await attempt(BACKUP, Math.max(4000, BUDGET_MS - (Date.now() - t0)));
+  if (!res.ok) return res.status === 429 ? json({ error: 'AI busy' }, 429) : json({ error: 'AI unavailable' }, 502);
+  const out = res.out;
+  return json({ transcript: String(out.transcript || '').trim(), corrected: String(out.corrected || ''), tip: String(out.tip || '') });
 }
